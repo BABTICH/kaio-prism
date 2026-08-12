@@ -14,17 +14,13 @@ import logging
 import os
 import re
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Optional
 
 from beanie import PydanticObjectId
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.core.deps import require_role, UserRole
-
-def RoleGuard(roles: List[str]):
-    return require_role(UserRole.ADMIN)
-
 from app.integrations.r2 import upload_file_to_r2, delete_files_from_r2_by_urls
 from app.models.rag import PDFDocument, RAGModule, TextEmbedding
 from app.models.user import User
@@ -73,11 +69,25 @@ def _secure_filename(filename: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_.-]", "_", filename)
 
 
+async def _invalidate_module_cache(module_id: PydanticObjectId) -> None:
+    """Drop cached retrieval results for a module whose corpus just changed.
+
+    Best-effort by design: a stale cache entry is a nuisance, a delete request
+    that fails because cache cleanup errored is worse.
+    """
+    try:
+        from app.services.rag_service import invalidate_module_cache
+
+        await invalidate_module_cache(str(module_id))
+    except Exception as exc:
+        logger.warning("RAG cache invalidation failed (non-fatal): %s", exc)
+
+
 # ── Module CRUD ──────────────────────────────────────────────────────────────
 
 
 @router.get("/modules")
-async def list_modules(admin: User = Depends(RoleGuard(["admin"]))):
+async def list_modules(admin: User = Depends(require_role(UserRole.ADMIN))):
     """List all RAG modules with their stats."""
     modules = await RAGModule.find().sort("-updated_at").to_list()
     return [
@@ -102,7 +112,7 @@ async def list_modules(admin: User = Depends(RoleGuard(["admin"]))):
 @router.post("/modules", status_code=201)
 async def create_module(
     data: ModuleCreate,
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """Create a new RAG module."""
     slug = _slugify(data.slug) if data.slug else _slugify(data.name)
@@ -136,7 +146,7 @@ async def create_module(
 async def update_module(
     module_id: str,
     data: ModuleUpdate,
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """Update a RAG module's metadata."""
     try:
@@ -182,7 +192,7 @@ async def update_module(
 @router.delete("/modules/{module_id}")
 async def delete_module(
     module_id: str,
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """Delete a module and all its associated documents and embeddings."""
     try:
@@ -197,13 +207,38 @@ async def delete_module(
     # Delete all embeddings for this module
     await TextEmbedding.find(TextEmbedding.module_id == mid).delete()
 
-    # Delete all PDF documents for this module
     docs = await PDFDocument.find(PDFDocument.module_id == mid).to_list()
+
+    # Remove the stored PDFs from R2 *before* dropping the records that point at
+    # them - otherwise the keys are unrecoverable and the objects are orphaned.
+    r2_keys = [
+        d.r2_key
+        for d in docs
+        if d.r2_key and not d.r2_key.startswith("local://")
+    ]
+    if r2_keys:
+        try:
+            from app.core.config import settings
+
+            urls = [f"{settings.R2_PUBLIC_URL}/{key}" for key in r2_keys]
+            await asyncio.to_thread(delete_files_from_r2_by_urls, urls)
+        except Exception as exc:
+            # Storage cleanup must not block the database delete.
+            logger.warning(
+                "R2 cleanup for module %s failed (non-fatal, %d objects orphaned): %s",
+                mid,
+                len(r2_keys),
+                exc,
+            )
+
+    # Delete all PDF document records for this module
     for doc in docs:
         await doc.delete()
 
     # Delete the module itself
     await module.delete()
+
+    await _invalidate_module_cache(mid)
 
     return {"message": "Module and all associated data deleted successfully"}
 
@@ -214,7 +249,7 @@ async def delete_module(
 @router.get("/modules/{module_id}/documents")
 async def list_module_documents(
     module_id: str,
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """List all documents in a module."""
     try:
@@ -243,7 +278,7 @@ async def upload_document(
     module_id: str,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """Upload a PDF to a specific module and trigger processing."""
     try:
@@ -271,7 +306,7 @@ async def upload_document(
         public_url = await asyncio.to_thread(upload_file_to_r2, file_bytes, r2_filename)
     except Exception as exc:
         logger.error("R2 upload failed: %s", exc)
-        # Still create the document record — process from memory
+        # Still create the document record - process from memory
         public_url = f"local://{r2_filename}"
 
     # Create PDF document record
@@ -307,7 +342,7 @@ async def upload_document(
 async def delete_document(
     module_id: str,
     doc_id: str,
-    admin: User = Depends(RoleGuard(["admin"])),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
 ):
     """Delete a document and its embeddings from a module."""
     try:
@@ -334,17 +369,7 @@ async def delete_document(
 
     await doc.delete()
 
-    # Update module counters
-    module = await RAGModule.get(mid)
-    if module:
-        module.chunk_count = await TextEmbedding.find(
-            TextEmbedding.module_id == mid
-        ).count()
-        module.document_count = await PDFDocument.find(
-            PDFDocument.module_id == mid,
-            PDFDocument.status == "ready",
-        ).count()
-        module.updated_at = datetime.now(timezone.utc)
-        await module.save()
+    await RAGModule.recompute_counters(mid)
+    await _invalidate_module_cache(mid)
 
     return {"message": "Document and embeddings deleted successfully"}

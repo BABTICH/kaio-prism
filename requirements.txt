@@ -1,0 +1,17 @@
+# PRISM RAG - Backend & CLI Dependencies
+beanie>=2.2.0
+motor>=3.7.0
+pymongo>=4.11.0
+fastapi>=0.133.0
+uvicorn>=0.41.0
+httpx>=0.28.0
+redis>=8.1.0
+tiktoken>=0.13.0
+pypdf>=6.15.0
+PyPDF2>=3.0.1
+textual>=8.2.8
+rich>=14.3.0
+pydantic>=2.13.0
+pydantic-settings>=2.13.0
+pytest>=9.1.0
+pytest-asyncio>=1.4.0

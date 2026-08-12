@@ -1,0 +1,51 @@
+{
+  "_comment": [
+    "Golden set schema for rag_eval.py. Copy this file, replace the cases with",
+    "real ones drawn from your own corpus, and keep it in version control.",
+    "",
+    "expected_sources are distinctive phrases COPIED from the source document,",
+    "not paraphrases. They are matched as whitespace-normalised, case-insensitive",
+    "substrings against the retrieved chunks, so they survive re-ingestion,",
+    "re-chunking and embedding-model swaps - unlike chunk IDs, which do not.",
+    "",
+    "Aim for ~50 cases. Include:",
+    "  - a majority of ordinary single-lookup questions",
+    "  - at least 10 multi_hop cases, or the agent route cannot be evaluated",
+    "  - at least 5 unanswerable cases, or abstention accuracy is meaningless",
+    "",
+    "Authoring the set needs a subject-matter expert and is the real cost of",
+    "this item. Budget for it; it is also the only part that cannot be automated."
+  ],
+  "module_slug": "cardiology",
+  "cases": [
+    {
+      "id": "card-001",
+      "question": "What is the mechanism of action of beta blockers?",
+      "expected_sources": [
+        "competitively block beta-adrenergic receptors"
+      ],
+      "reference": "Beta blockers competitively antagonise beta-adrenergic receptors, reducing heart rate and myocardial contractility.",
+      "unanswerable": false,
+      "multi_hop": false
+    },
+    {
+      "id": "card-002",
+      "question": "Which is preferred in heart failure with reduced ejection fraction, carvedilol or metoprolol, and why?",
+      "expected_sources": [
+        "carvedilol",
+        "metoprolol succinate"
+      ],
+      "reference": "Both are guideline-recommended; carvedilol additionally blocks alpha-1 receptors.",
+      "unanswerable": false,
+      "multi_hop": true
+    },
+    {
+      "id": "card-003",
+      "question": "What is the recommended starting dose of tirzepatide for atrial fibrillation?",
+      "expected_sources": [],
+      "reference": null,
+      "unanswerable": true,
+      "multi_hop": false
+    }
+  ]
+}

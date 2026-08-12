@@ -177,7 +177,7 @@ export const RAGStudioPage = () => {
       await api.post(`/admin/rag-studio/modules/${selectedModule.id}/documents`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('PDF uploaded — processing started');
+      toast.success('PDF uploaded - processing started');
       setUploadFile(null);
       fetchDocuments(selectedModule.id);
       // Refresh module stats after a delay

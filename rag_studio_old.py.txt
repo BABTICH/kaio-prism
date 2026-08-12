@@ -264,7 +264,7 @@ async def upload_document(
         public_url = await asyncio.to_thread(upload_file_to_r2, file_bytes, r2_filename)
     except Exception as exc:
         logger.error("R2 upload failed: %s", exc)
-        # Still create the document record — process from memory
+        # Still create the document record - process from memory
         public_url = f"local://{r2_filename}"
 
     # Create PDF document record

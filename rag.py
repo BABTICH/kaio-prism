@@ -46,6 +46,32 @@ class RAGModule(Document):
             [("is_active", ASCENDING)],
         ]
 
+    @classmethod
+    async def recompute_counters(cls, module_id: PydanticObjectId) -> None:
+        """Recompute ``document_count`` / ``chunk_count`` from the source data.
+
+        Both counters are derived, never incremented in place - every path that
+        adds or removes documents calls this instead, so ingestion and deletion
+        cannot drift apart.
+
+        ``document_count`` counts only documents that reached ``"ready"``: a
+        module's advertised document count should reflect what is actually
+        retrievable, not what is mid-ingest or failed.
+        """
+        module = await cls.get(module_id)
+        if module is None:
+            return
+
+        module.document_count = await PDFDocument.find(
+            PDFDocument.module_id == module_id,
+            PDFDocument.status == "ready",
+        ).count()
+        module.chunk_count = await TextEmbedding.find(
+            TextEmbedding.module_id == module_id
+        ).count()
+        module.updated_at = datetime.now(timezone.utc)
+        await module.save()
+
 
 # ── PDF Document ──────────────────────────────────────────────────────────────
 
@@ -99,7 +125,7 @@ class PDFDocument(Document):
 
 class TextEmbedding(Document):
     """
-    Stores a single text chunk from a PDF — either a *child* or a *parent*.
+    Stores a single text chunk from a PDF - either a *child* or a *parent*.
 
     Parent-child structure
     ──────────────────────
@@ -112,8 +138,10 @@ class TextEmbedding(Document):
     Vector Search.  When a child chunk wins retrieval, its parent is fetched
     to give the LLM fuller context without wasting the full chapter's tokens.
 
-    Parent chunks are stored text-only (``embedding = []``) and are searched
-    only through BM25 (Atlas Search full-text index on ``text``).
+    Parent chunks are stored text-only (``embedding = []``) and are **not
+    searched at all** - both the vector and BM25 pipelines filter to
+    ``chunk_type == "child"``.  Parents exist purely as expansion targets,
+    fetched by ``(pdf_id, chunk_index)`` after a child wins retrieval.
 
     Fields
     ──────
@@ -125,7 +153,7 @@ class TextEmbedding(Document):
 
     pdf_id: PydanticObjectId
 
-    # Hierarchical scoping — copied from PDFDocument for efficient Atlas filter
+    # Hierarchical scoping - copied from PDFDocument for efficient Atlas filter
     semester_id: Optional[PydanticObjectId] = None
     module_id: Optional[PydanticObjectId] = None
     lesson_id: Optional[PydanticObjectId] = None

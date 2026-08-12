@@ -8,10 +8,10 @@ Parent-child strategy
 ─────────────────────
 Each section of a medical PDF is represented as:
 
-  • One *parent* chunk  (~600 tokens, ~2 400 chars) — stored text-only with no
+  • One *parent* chunk  (~600 tokens, ~2 400 chars) - stored text-only with no
     embedding vector.  Sent to the LLM after retrieval to supply broad context.
 
-  • N *child*  chunks  (~150 tokens, ~600 chars)  — carry a 768-dim embedding
+  • N *child*  chunks  (~150 tokens, ~600 chars)  - carry a 768-dim embedding
     and are the targets for both Atlas Vector Search and Atlas Search (BM25).
     Each child stores the ``parent_chunk_index`` of its sibling parent.
 
@@ -148,13 +148,41 @@ def _chunk_parent_child(
 
 # ── Embedding generation ─────────────────────────────────────────────────────
 
-_EMBED_BATCH_SIZE: int = 96   # stay well under OpenRouter's payload limit
+_EMBED_BATCH_SIZE: int = 96      # stay well under OpenRouter's payload limit
+_EMBED_MAX_ATTEMPTS: int = 3     # per-batch retries before giving up
+_EMBED_BACKOFF_BASE: float = 2.0  # seconds; doubles on each retry
+
+
+class EmbeddingError(RuntimeError):
+    """Raised when embeddings could not be generated for one or more chunks.
+
+    A placeholder vector must never be substituted for a failed embedding: a
+    zero vector scores 0.0 against every query, so the chunk would be stored but
+    permanently unretrievable, in a document marked "ready".  Failing the whole
+    document is the honest outcome - it can be re-uploaded, whereas silent
+    corruption is only ever discovered by audit.
+    """
 
 
 async def _embed_batch(texts: List[str], client: Any) -> List[List[float]]:
-    """Send one batch of texts to the embeddings API. Returns one vector per text."""
-    import httpx
+    """Send one batch of texts to the embeddings API. Returns one vector per text.
+
+    Raises ``EmbeddingError`` if the response omits a vector for any input index,
+    rather than padding the gap with zeros.
+
+    The model id is resolved through ``rag_service.get_embed_model`` rather than
+    read here: ingest-time and query-time embeddings must share a vector space,
+    and a mismatch degrades retrieval silently instead of raising. Resolving both
+    through one function makes drift impossible.
+    """
     from app.core.config import settings
+    from app.services.rag_service import get_embed_model
+
+    model = get_embed_model()
+    if model is None:
+        raise EmbeddingError(
+            "RAG_EMBED_MODEL is not configured - cannot generate embeddings"
+        )
 
     response = await client.post(
         "https://openrouter.ai/api/v1/embeddings",
@@ -163,7 +191,7 @@ async def _embed_batch(texts: List[str], client: Any) -> List[List[float]]:
             "Content-Type": "application/json",
         },
         json={
-            "model": "google/gemini-embedding-2",
+            "model": model,
             "input": texts,
         },
         timeout=120.0,
@@ -174,10 +202,18 @@ async def _embed_batch(texts: List[str], client: Any) -> List[List[float]]:
     embeddings: List[Optional[List[float]]] = [None] * len(texts)
     for item in data.get("data", []):
         idx = item.get("index")
-        if idx is not None and idx < len(texts):
-            embeddings[idx] = item.get("embedding", [0.0] * 768)
+        vector = item.get("embedding")
+        if idx is not None and 0 <= idx < len(texts) and vector:
+            embeddings[idx] = vector
 
-    return [emb if emb is not None else [0.0] * 768 for emb in embeddings]
+    missing = [i for i, emb in enumerate(embeddings) if not emb]
+    if missing:
+        raise EmbeddingError(
+            f"embeddings API returned no vector for {len(missing)} of "
+            f"{len(texts)} inputs (first missing batch index: {missing[0]})"
+        )
+
+    return [emb for emb in embeddings if emb is not None]
 
 
 async def _generate_embeddings(texts: List[str]) -> List[List[float]]:
@@ -185,9 +221,19 @@ async def _generate_embeddings(texts: List[str]) -> List[List[float]]:
 
     Chunks the request into batches of ``_EMBED_BATCH_SIZE`` (96) to avoid
     hitting API payload size limits on large PDFs.  Batches are processed
-    sequentially with a short back-off between calls.
+    sequentially, each retried up to ``_EMBED_MAX_ATTEMPTS`` times with
+    exponential back-off.
 
-    Uses google/gemini-embedding-2. Returns zero vectors on failure.
+    The embedding model comes from the ``RAG_EMBED_MODEL`` setting; if it is
+    unset, ingestion fails loudly rather than writing vectors that query-time
+    retrieval could not match.
+
+    Raises
+    ──────
+    EmbeddingError
+        If any batch still fails after all retries.  The caller must fail the
+        document rather than store partial or placeholder vectors - see the
+        ``EmbeddingError`` docstring.
     """
     if not texts:
         return []
@@ -195,37 +241,58 @@ async def _generate_embeddings(texts: List[str]) -> List[List[float]]:
     import asyncio
     import httpx
 
-    logger.info("Generating embeddings for %d chunks via OpenRouter", len(texts))
+    total_batches = math.ceil(len(texts) / _EMBED_BATCH_SIZE)
+    logger.info(
+        "Generating embeddings for %d chunks via OpenRouter (%d batches)",
+        len(texts),
+        total_batches,
+    )
 
     all_embeddings: List[List[float]] = []
 
-    try:
-        async with httpx.AsyncClient() as client:
-            for batch_start in range(0, len(texts), _EMBED_BATCH_SIZE):
-                batch = texts[batch_start : batch_start + _EMBED_BATCH_SIZE]
-                batch_num = batch_start // _EMBED_BATCH_SIZE + 1
-                total_batches = math.ceil(len(texts) / _EMBED_BATCH_SIZE)
+    async with httpx.AsyncClient() as client:
+        for batch_start in range(0, len(texts), _EMBED_BATCH_SIZE):
+            batch = texts[batch_start : batch_start + _EMBED_BATCH_SIZE]
+            batch_num = batch_start // _EMBED_BATCH_SIZE + 1
 
-                logger.info(
-                    "Embedding batch %d/%d (%d texts)",
-                    batch_num,
-                    total_batches,
-                    len(batch),
-                )
+            logger.info(
+                "Embedding batch %d/%d (%d texts)", batch_num, total_batches, len(batch)
+            )
+
+            last_exc: Optional[Exception] = None
+            for attempt in range(1, _EMBED_MAX_ATTEMPTS + 1):
                 try:
-                    batch_embeddings = await _embed_batch(batch, client)
-                    all_embeddings.extend(batch_embeddings)
+                    all_embeddings.extend(await _embed_batch(batch, client))
+                    break
                 except Exception as exc:
-                    logger.error("Embedding batch %d failed: %s — using zero vectors", batch_num, exc)
-                    all_embeddings.extend([[0.0] * 768 for _ in batch])
+                    last_exc = exc
+                    if attempt < _EMBED_MAX_ATTEMPTS:
+                        delay = _EMBED_BACKOFF_BASE ** (attempt - 1)
+                        logger.warning(
+                            "Embedding batch %d/%d failed (attempt %d/%d): %s - "
+                            "retrying in %.1fs",
+                            batch_num,
+                            total_batches,
+                            attempt,
+                            _EMBED_MAX_ATTEMPTS,
+                            exc,
+                            delay,
+                        )
+                        await asyncio.sleep(delay)
+            else:
+                raise EmbeddingError(
+                    f"batch {batch_num}/{total_batches} failed after "
+                    f"{_EMBED_MAX_ATTEMPTS} attempts: {last_exc}"
+                ) from last_exc
 
-                # Brief back-off between batches to avoid rate-limit bursts
-                if batch_start + _EMBED_BATCH_SIZE < len(texts):
-                    await asyncio.sleep(0.5)
+            # Brief back-off between batches to avoid rate-limit bursts
+            if batch_start + _EMBED_BATCH_SIZE < len(texts):
+                await asyncio.sleep(0.5)
 
-    except Exception as exc:
-        logger.error("Embedding generation failed: %s", exc)
-        return [[0.0] * 768 for _ in texts]
+    if len(all_embeddings) != len(texts):
+        raise EmbeddingError(
+            f"expected {len(texts)} embeddings, received {len(all_embeddings)}"
+        )
 
     return all_embeddings
 
@@ -329,6 +396,8 @@ async def process_pdf(
         )
 
         # ── 3. Generate embeddings for child chunks only ──────────────────
+        # Raises EmbeddingError on unrecoverable failure.  This runs before any
+        # insert, so a failed document leaves no chunks behind to clean up.
         child_embeddings = await _generate_embeddings(child_texts)
 
         # ── 4. Assign global chunk_index values ───────────────────────────
@@ -389,6 +458,19 @@ async def process_pdf(
         pdf_doc.chunk_count = len(embedding_docs)
         await pdf_doc.save()
 
+        # ── 7. Refresh module counters and drop stale cached retrievals ────
+        # Both are derived from the data we just changed; without this the
+        # module reports 0 documents and queries keep serving pre-upload
+        # results for the length of the cache TTL.
+        await RAGModule.recompute_counters(module_id)
+
+        try:
+            from app.services.rag_service import invalidate_module_cache
+
+            await invalidate_module_cache(str(module_id))
+        except Exception as exc:
+            logger.warning("RAG cache invalidation failed (non-fatal): %s", exc)
+
         logger.info(
             "PDF %s processed successfully: %d child chunks, %d parent chunks, %d pages",
             pdf_doc.filename,
@@ -396,6 +478,17 @@ async def process_pdf(
             len(parent_map),
             pdf_doc.page_count or 0,
         )
+
+    except EmbeddingError as exc:
+        # Nothing was inserted - embeddings are generated before the first write.
+        logger.error(
+            "PDF %s: embedding generation failed, no chunks stored: %s",
+            pdf_doc.filename,
+            exc,
+        )
+        pdf_doc.status = "failed"
+        pdf_doc.error_message = f"Embedding generation failed: {exc}"[:500]
+        await pdf_doc.save()
 
     except Exception as exc:
         logger.error("PDF processing failed for %s: %s", pdf_doc.filename, exc)
