@@ -44,7 +44,8 @@ const Prism = ({
     const HOVSTR = Math.max(0, hoverStrength || 1);
     const INERT = Math.max(0, Math.min(1, inertia || 0.12));
 
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Performance: cap DPR at 1.5 - no visible difference, up to 44% fewer pixels on HiDPI
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     const renderer = new Renderer({
       dpr,
       alpha: transparent,
@@ -60,7 +61,9 @@ const Prism = ({
       inset: '0',
       width: '100%',
       height: '100%',
-      display: 'block'
+      display: 'block',
+      // Performance: promote to its own compositor layer to avoid repaints
+      willChange: 'transform'
     });
     container.appendChild(gl.canvas);
 

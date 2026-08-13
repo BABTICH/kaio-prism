@@ -235,7 +235,7 @@ function HeroSection() {
           scale={3.5}
           hueShift={0.2}
           colorFrequency={1.25}
-          noise={0.25}
+          noise={0}
           glow={1.2}
           bloom={1.1}
           suspendWhenOffscreen={true}
