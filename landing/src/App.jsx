@@ -168,10 +168,7 @@ const PRODUCTION_PROJECTS = [
   {
     name: 'MedCore',
     url: 'http://medcore-three.vercel.app/',
-    category: 'Medical Education & Residency Prep',
     description: 'Online platform for Moroccan medical students preparing residency exams. Built with AI-integrated tutoring, structured programs, and simulation exams. Uses PRISM RAG to power zero-hallucination medical literature search and grounded Q&A.',
-    icon: Activity,
-    // MedCore brand: violet/purple gradient, light background, modern sans-serif
     brandColor: '#7c3aed',
     brandBg: 'rgba(124, 58, 237, 0.08)',
     brandBorder: 'rgba(124, 58, 237, 0.22)',
@@ -181,10 +178,7 @@ const PRODUCTION_PROJECTS = [
   {
     name: 'kaioken',
     url: 'https://kaioken.vercel.app/',
-    category: 'Terminal AI Coding Assistant & Knowledge Engine',
     description: 'One Go binary, two faces: a chat agent that edits your repo behind diff approval, and a knowledge engine that turns any codebase into deep wikis, knowledge cards and skills. Uses PRISM RAG as the retrieval backbone.',
-    icon: Terminal,
-    // Kaioken brand: deep black bg, orange-to-red flame gradient, monospace
     brandColor: '#f97316',
     brandBg: 'rgba(249, 115, 22, 0.08)',
     brandBorder: 'rgba(249, 115, 22, 0.22)',
@@ -266,7 +260,7 @@ function HeroSection() {
           timeScale={0.6}
           height={3.6}
           baseWidth={5.6}
-          scale={2.6}
+          scale={2}
           hueShift={0}
           colorFrequency={0.85}
           noise={0}
@@ -525,7 +519,7 @@ function PoweredBySection() {
           >
             <div className="sc-inner">
               <div className="sc-header">
-                <div className="sc-logo sc-logo--medcore">
+                <div className="sc-logo">
                   <div className="sc-logo-icon" style={{ background: m.brandBg, border: `1px solid ${m.brandBorder}`, color: m.brandColor }}>
                     <Activity size={20} strokeWidth={2} />
                   </div>
@@ -573,7 +567,7 @@ function PoweredBySection() {
             <div className="sc-inner">
               <div className="sc-header">
                 <div className="sc-logo">
-                  <div className="sc-logo-icon sc-logo-icon--kaioken" style={{ background: k.brandBg, border: `1px solid ${k.brandBorder}` }}>
+                  <div className="sc-logo-icon" style={{ background: k.brandBg, border: `1px solid ${k.brandBorder}` }}>
                     <Terminal size={20} strokeWidth={1.75} style={{ color: k.brandColor }} />
                   </div>
                   <div>
@@ -594,7 +588,7 @@ function PoweredBySection() {
                   <span className="sc-prompt">$</span> kaioken scan ./repo
                 </p>
                 <p className="sc-terminal-line sc-terminal-out" style={{ color: k.brandColor }}>
-                  indexing 1,247 files — building knowledge graph...
+                  indexing 1,247 files - building knowledge graph...
                 </p>
                 <p className="sc-terminal-line sc-terminal-out" style={{ color: '#ef4444' }}>
                   PRISM RAG retrieval ready
