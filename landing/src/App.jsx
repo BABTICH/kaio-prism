@@ -22,6 +22,9 @@ import {
   Circle,
   Menu,
   X,
+  Activity,
+  Terminal,
+  ExternalLink,
 } from 'lucide-react';
 
 function Github({ size = 16, ...props }) {
@@ -161,6 +164,31 @@ const ROADMAP = [
   { done: false, text: 'Evaluation benchmarks - RAGAS integration' },
 ];
 
+const PRODUCTION_PROJECTS = [
+  {
+    name: 'MedCore',
+    url: 'http://medcore-three.vercel.app/',
+    category: 'Medical Education & Residency Prep',
+    description: 'Online medical residency exam prep platform. Integrates PRISM RAG for zero-hallucination medical literature search and question answering.',
+    icon: Activity,
+    color: 'var(--cyan)',
+    subtle: 'var(--cyan-subtle)',
+    border: 'var(--cyan-border)',
+    tags: ['Medical AI', 'Zero Hallucinations', 'Residency Prep']
+  },
+  {
+    name: 'Kaioken',
+    url: 'https://kaioken.vercel.app/',
+    category: 'Terminal AI Coding Assistant & Knowledge Engine',
+    description: 'Single Go binary terminal AI assistant. Uses PRISM RAG as its knowledge engine to index codebases into deep wikis and skills.',
+    icon: Terminal,
+    color: 'var(--accent)',
+    subtle: 'var(--accent-light)',
+    border: 'var(--accent-border)',
+    tags: ['Codebase Wiki', 'CLI Assistant', 'Knowledge Engine']
+  }
+];
+
 /* ─── Nav ────────────────────────────────────────────────── */
 function Nav() {
   const [isOpen, setIsOpen] = useState(false);
@@ -179,6 +207,7 @@ function Nav() {
             <a href="#why" className="nav-link">Why</a>
             <a href="#architecture" className="nav-link">Architecture</a>
             <a href="#pipeline" className="nav-link">Pipeline</a>
+            <a href="#powered-by" className="nav-link">Projects</a>
             <a
               href="https://github.com/babtix/PRISM_RAG"
               target="_blank"
@@ -207,6 +236,7 @@ function Nav() {
         <a href="#why" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Why</a>
         <a href="#architecture" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Architecture</a>
         <a href="#pipeline" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
+        <a href="#powered-by" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Projects</a>
         <a
           href="https://github.com/babtix/PRISM_RAG"
           target="_blank"
@@ -463,6 +493,82 @@ function PipelineSection() {
   );
 }
 
+/* ─── Powered By / Deployments ───────────────────────────── */
+function PoweredBySection() {
+  return (
+    <section className="section section-sep" id="powered-by" aria-labelledby="powered-by-heading">
+      <div className="container">
+        <header className="section-head fade-up">
+          <h4>Production deployments</h4>
+          <h2 id="powered-by-heading">Powered by PRISM RAG</h2>
+          <p className="section-sub">
+            Real-world applications relying on PRISM RAG for high-precision retrieval and hallucination-free generation.
+          </p>
+        </header>
+
+        <div className="showcase-grid">
+          {PRODUCTION_PROJECTS.map((project, i) => {
+            const Icon = project.icon;
+            return (
+              <article
+                key={project.name}
+                className="showcase-card fade-up"
+                style={{ transitionDelay: `${i * 0.1}s` }}
+              >
+                <div>
+                  <div className="showcase-header">
+                    <div className="showcase-title-group">
+                      <div
+                        className="showcase-icon-wrap"
+                        style={{
+                          background: project.subtle,
+                          border: `1px solid ${project.border}`,
+                          color: project.color
+                        }}
+                      >
+                        <Icon size={22} strokeWidth={1.75} />
+                      </div>
+                      <div>
+                        <h3 className="showcase-name">{project.name}</h3>
+                        <span className="showcase-category">{project.category}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="showcase-body">{project.description}</p>
+                </div>
+
+                <div className="showcase-footer">
+                  <div className="showcase-tags">
+                    {project.tags.map(t => (
+                      <span
+                        key={t}
+                        className="tag"
+                        style={{ borderColor: project.border, color: project.color }}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="showcase-link"
+                    id={`showcase-${project.name.toLowerCase()}-link`}
+                  >
+                    Visit site
+                    <ExternalLink size={14} strokeWidth={2} />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ─── Stack ──────────────────────────────────────────────── */
 function StackSection() {
   return (
@@ -592,6 +698,7 @@ export default function App() {
         <WhySection />
         <ArchSection />
         <PipelineSection />
+        <PoweredBySection />
         <StackSection />
         <RoadmapSection />
         <CTASection />
