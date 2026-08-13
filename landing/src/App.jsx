@@ -232,12 +232,12 @@ function HeroSection() {
           timeScale={0.6}
           height={3.6}
           baseWidth={5.6}
-          scale={2}
-          hueShift={0.2}
-          colorFrequency={1.25}
+          scale={2.6}
+          hueShift={0}
+          colorFrequency={0.85}
           noise={0}
-          glow={1.2}
-          bloom={1.1}
+          glow={1}
+          bloom={1.6}
           suspendWhenOffscreen={true}
           transparent={true}
         />
