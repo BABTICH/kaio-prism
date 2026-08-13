@@ -169,23 +169,27 @@ const PRODUCTION_PROJECTS = [
     name: 'MedCore',
     url: 'http://medcore-three.vercel.app/',
     category: 'Medical Education & Residency Prep',
-    description: 'Online medical residency exam prep platform. Integrates PRISM RAG for zero-hallucination medical literature search and question answering.',
+    description: 'Online platform for Moroccan medical students preparing residency exams. Built with AI-integrated tutoring, structured programs, and simulation exams. Uses PRISM RAG to power zero-hallucination medical literature search and grounded Q&A.',
     icon: Activity,
-    color: 'var(--cyan)',
-    subtle: 'var(--cyan-subtle)',
-    border: 'var(--cyan-border)',
-    tags: ['Medical AI', 'Zero Hallucinations', 'Residency Prep']
+    // MedCore brand: violet/purple gradient, light background, modern sans-serif
+    brandColor: '#7c3aed',
+    brandBg: 'rgba(124, 58, 237, 0.08)',
+    brandBorder: 'rgba(124, 58, 237, 0.22)',
+    accentGlow: 'rgba(139, 92, 246, 0.15)',
+    tags: ['Medical AI', 'Zero Hallucinations', 'Residency Prep', 'Exam Simulation']
   },
   {
-    name: 'Kaioken',
+    name: 'kaioken',
     url: 'https://kaioken.vercel.app/',
     category: 'Terminal AI Coding Assistant & Knowledge Engine',
-    description: 'Single Go binary terminal AI assistant. Uses PRISM RAG as its knowledge engine to index codebases into deep wikis and skills.',
+    description: 'One Go binary, two faces: a chat agent that edits your repo behind diff approval, and a knowledge engine that turns any codebase into deep wikis, knowledge cards and skills. Uses PRISM RAG as the retrieval backbone.',
     icon: Terminal,
-    color: 'var(--accent)',
-    subtle: 'var(--accent-light)',
-    border: 'var(--accent-border)',
-    tags: ['Codebase Wiki', 'CLI Assistant', 'Knowledge Engine']
+    // Kaioken brand: deep black bg, orange-to-red flame gradient, monospace
+    brandColor: '#f97316',
+    brandBg: 'rgba(249, 115, 22, 0.08)',
+    brandBorder: 'rgba(249, 115, 22, 0.22)',
+    accentGlow: 'rgba(239, 68, 68, 0.12)',
+    tags: ['CLI Tool', 'Codebase Wikis', 'Knowledge Engine', 'Go Binary']
   }
 ];
 
@@ -495,6 +499,7 @@ function PipelineSection() {
 
 /* ─── Powered By / Deployments ───────────────────────────── */
 function PoweredBySection() {
+  const [m, k] = PRODUCTION_PROJECTS;
   return (
     <section className="section section-sep" id="powered-by" aria-labelledby="powered-by-heading">
       <div className="container">
@@ -507,62 +512,107 @@ function PoweredBySection() {
         </header>
 
         <div className="showcase-grid">
-          {PRODUCTION_PROJECTS.map((project, i) => {
-            const Icon = project.icon;
-            return (
-              <article
-                key={project.name}
-                className="showcase-card fade-up"
-                style={{ transitionDelay: `${i * 0.1}s` }}
-              >
-                <div>
-                  <div className="showcase-header">
-                    <div className="showcase-title-group">
-                      <div
-                        className="showcase-icon-wrap"
-                        style={{
-                          background: project.subtle,
-                          border: `1px solid ${project.border}`,
-                          color: project.color
-                        }}
-                      >
-                        <Icon size={22} strokeWidth={1.75} />
-                      </div>
-                      <div>
-                        <h3 className="showcase-name">{project.name}</h3>
-                        <span className="showcase-category">{project.category}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="showcase-body">{project.description}</p>
-                </div>
 
-                <div className="showcase-footer">
-                  <div className="showcase-tags">
-                    {project.tags.map(t => (
-                      <span
-                        key={t}
-                        className="tag"
-                        style={{ borderColor: project.border, color: project.color }}
-                      >
-                        {t}
-                      </span>
-                    ))}
+          {/* MedCore card - violet/purple brand identity */}
+          <article
+            className="showcase-card showcase-card--medcore fade-up"
+            style={{
+              '--card-color': m.brandColor,
+              '--card-bg': m.brandBg,
+              '--card-border': m.brandBorder,
+              '--card-glow': m.accentGlow,
+            }}
+          >
+            <div className="sc-inner">
+              <div className="sc-header">
+                <div className="sc-logo sc-logo--medcore">
+                  <div className="sc-logo-icon" style={{ background: m.brandBg, border: `1px solid ${m.brandBorder}`, color: m.brandColor }}>
+                    <Activity size={20} strokeWidth={2} />
                   </div>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="showcase-link"
-                    id={`showcase-${project.name.toLowerCase()}-link`}
-                  >
-                    Visit site
-                    <ExternalLink size={14} strokeWidth={2} />
-                  </a>
+                  <div>
+                    <span className="sc-name">{m.name}</span>
+                    <span className="sc-lang">fr</span>
+                  </div>
                 </div>
-              </article>
-            );
-          })}
+                <a href={m.url} target="_blank" rel="noopener noreferrer" className="sc-visit-btn sc-visit-btn--medcore" id="showcase-medcore-link">
+                  Visit <ExternalLink size={12} strokeWidth={2} />
+                </a>
+              </div>
+
+              <div className="sc-hero sc-hero--medcore">
+                <div className="sc-hero-orb" />
+                <p className="sc-tagline">
+                  <span style={{ color: m.brandColor }}>Maîtrisez la Médecine.</span><br />
+                  Propulsez votre Avenir.
+                </p>
+              </div>
+
+              <p className="sc-desc">{m.description}</p>
+
+              <div className="sc-footer">
+                {m.tags.map(t => (
+                  <span key={t} className="sc-tag sc-tag--medcore" style={{ borderColor: m.brandBorder, color: m.brandColor }}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          {/* Kaioken card - terminal/flame brand identity */}
+          <article
+            className="showcase-card showcase-card--kaioken fade-up"
+            style={{
+              '--card-color': k.brandColor,
+              '--card-bg': k.brandBg,
+              '--card-border': k.brandBorder,
+              '--card-glow': k.accentGlow,
+              transitionDelay: '0.1s'
+            }}
+          >
+            <div className="sc-inner">
+              <div className="sc-header">
+                <div className="sc-logo">
+                  <div className="sc-logo-icon sc-logo-icon--kaioken" style={{ background: k.brandBg, border: `1px solid ${k.brandBorder}` }}>
+                    <Terminal size={20} strokeWidth={1.75} style={{ color: k.brandColor }} />
+                  </div>
+                  <div>
+                    <span className="sc-name sc-name--mono">{k.name}</span>
+                    <span className="sc-lang sc-lang--go">go</span>
+                  </div>
+                </div>
+                <a href={k.url} target="_blank" rel="noopener noreferrer" className="sc-visit-btn sc-visit-btn--kaioken" id="showcase-kaioken-link">
+                  Visit <ExternalLink size={12} strokeWidth={2} />
+                </a>
+              </div>
+
+              <div className="sc-hero sc-hero--kaioken">
+                <div className="sc-terminal-dots">
+                  <span /><span /><span />
+                </div>
+                <p className="sc-terminal-line">
+                  <span className="sc-prompt">$</span> kaioken scan ./repo
+                </p>
+                <p className="sc-terminal-line sc-terminal-out" style={{ color: k.brandColor }}>
+                  indexing 1,247 files — building knowledge graph...
+                </p>
+                <p className="sc-terminal-line sc-terminal-out" style={{ color: '#ef4444' }}>
+                  PRISM RAG retrieval ready
+                </p>
+              </div>
+
+              <p className="sc-desc">{k.description}</p>
+
+              <div className="sc-footer">
+                {k.tags.map(t => (
+                  <span key={t} className="sc-tag sc-tag--kaioken" style={{ borderColor: k.brandBorder, color: k.brandColor }}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+
         </div>
       </div>
     </section>
