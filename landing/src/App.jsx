@@ -137,25 +137,25 @@ const LAYERS = [
 ];
 
 const PIPELINE = [
-  { icon: MessageSquare, label: 'User Query',         sub: 'Rewrite / expand' },
-  { icon: Zap,           label: 'Hybrid Retrieval',   sub: 'BM25 + Vector → RRF' },
-  { icon: CheckCircle2,  label: 'Corrective Gate',    sub: 'Score each chunk' },
-  { icon: FileText,      label: 'Parent Fetch',       sub: 'Full section context' },
-  { icon: Bot,           label: 'LLM Generation',     sub: 'Grounded answer' },
+  { icon: MessageSquare, label: 'User Query', sub: 'Rewrite / expand' },
+  { icon: Zap, label: 'Hybrid Retrieval', sub: 'BM25 + Vector → RRF' },
+  { icon: CheckCircle2, label: 'Corrective Gate', sub: 'Score each chunk' },
+  { icon: FileText, label: 'Parent Fetch', sub: 'Full section context' },
+  { icon: Bot, label: 'LLM Generation', sub: 'Grounded answer' },
 ];
 
 const STACK = [
-  { icon: Database, name: 'MongoDB Atlas',  role: 'Hybrid Search' },
-  { icon: Globe,    name: 'OpenRouter',     role: 'Embedding Model' },
-  { icon: Cpu,      name: 'NVIDIA Nemotron 3', role: 'Language Model' },
-  { icon: Server,   name: 'FastAPI',        role: 'Backend API' },
-  { icon: HardDrive,name: 'Redis',          role: 'Cache Layer' },
+  { icon: Database, name: 'MongoDB Atlas', role: 'Hybrid Search' },
+  { icon: Globe, name: 'OpenRouter', role: 'Embedding Model' },
+  { icon: Cpu, name: 'NVIDIA Nemotron 3', role: 'Language Model' },
+  { icon: Server, name: 'FastAPI', role: 'Backend API' },
+  { icon: HardDrive, name: 'Redis', role: 'Cache Layer' },
 ];
 
 const ROADMAP = [
-  { done: true,  text: 'Hybrid retrieval with RRF' },
-  { done: true,  text: 'Corrective relevance grader' },
-  { done: true,  text: 'Parent-child chunking' },
+  { done: true, text: 'Hybrid retrieval with RRF' },
+  { done: true, text: 'Corrective relevance grader' },
+  { done: true, text: 'Parent-child chunking' },
   { done: false, text: 'Agentic loop for multi-step queries' },
   { done: false, text: 'RAG-Fusion (multi-query variant)' },
   { done: false, text: 'Evaluation benchmarks - RAGAS integration' },
@@ -176,9 +176,9 @@ function Nav() {
           </a>
 
           <div className="nav-links">
-            <a href="#why"          className="nav-link">Why</a>
+            <a href="#why" className="nav-link">Why</a>
             <a href="#architecture" className="nav-link">Architecture</a>
-            <a href="#pipeline"     className="nav-link">Pipeline</a>
+            <a href="#pipeline" className="nav-link">Pipeline</a>
             <a
               href="https://github.com/babtix/PRISM_RAG"
               target="_blank"
@@ -204,9 +204,9 @@ function Nav() {
 
       {/* Standalone mobile menu drawer fixed to viewport */}
       <div className={`mobile-menu-drawer${isOpen ? ' open' : ''}`} aria-hidden={!isOpen}>
-        <a href="#why"          className="mobile-menu-link" onClick={() => setIsOpen(false)}>Why</a>
+        <a href="#why" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Why</a>
         <a href="#architecture" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Architecture</a>
-        <a href="#pipeline"     className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
+        <a href="#pipeline" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
         <a
           href="https://github.com/babtix/PRISM_RAG"
           target="_blank"
@@ -228,11 +228,11 @@ function HeroSection() {
     <section className="hero" id="hero" aria-labelledby="hero-heading">
       <div className="hero-canvas" aria-hidden="true">
         <Prism
-          animationType="rotate"
-          timeScale={0.45}
+          animationType="3drotate"
+          timeScale={0.6}
           height={3.6}
           baseWidth={5.6}
-          scale={3.5}
+          scale={2}
           hueShift={0.2}
           colorFrequency={1.25}
           noise={0}

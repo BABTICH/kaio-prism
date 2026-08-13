@@ -298,7 +298,7 @@ const Prism = ({
       window.addEventListener('mouseleave', onLeave);
       window.addEventListener('blur', onBlur);
       program.uniforms.uUseBaseWobble.value = 0;
-    } else if (animationType === '3drotate') {
+    } else if (animationType === '3drotate' || animationType === '3d-rotate') {
       program.uniforms.uUseBaseWobble.value = 0;
     } else {
       program.uniforms.uUseBaseWobble.value = 1;
@@ -323,7 +323,7 @@ const Prism = ({
           const settled = Math.abs(yaw - targetYaw) < 1e-4 && Math.abs(pitch - targetPitch) < 1e-4 && Math.abs(roll) < 1e-4;
           if (settled) continueRAF = false;
         }
-      } else if (animationType === '3drotate') {
+      } else if (animationType === '3drotate' || animationType === '3d-rotate') {
         const tScaled = time * TS;
         yaw = tScaled * wY;
         pitch = Math.sin(tScaled * wX + phX) * 0.6;
