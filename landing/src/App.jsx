@@ -215,7 +215,7 @@ const PRODUCTION_PROJECTS = [
   {
     name: 'Kaioken',
     url: 'https://kaioken.vercel.app/',
-    repo: 'https://github.com/babtix/kaioken',
+    repo: 'https://github.com/BABTICH/kaioken',
     shot: kaiokenShot,
     shotAlt: 'Kaioken homepage: your agent should not be able to guess.',
     lang: 'go',
