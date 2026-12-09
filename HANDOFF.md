@@ -24,7 +24,7 @@ Working directory: `d:\project\prism rag`
 | Restrictions | None |
 | Extra tests | Team decides; use existing `eval/` harness, `mock_llm_relay.py`, `test-corpora/` |
 
-## Task prompt drafted by the Teamwork agent (pending approval)
+## Task prompt
 ### R1. Archive
 Keep `rag-system-export` intact and unmodified. Move the 2 older Python and Go implementations into an archive folder inside `d:\project\prism rag`.
 
@@ -45,18 +45,16 @@ Commit and push to `https://github.com/BABTICH/kaio-rag.git` if credentials are 
 - `rag-system-export/eval/` (`run_eval.py`, `mock_llm_relay.py`, `corpus2/run_corpus2.py`)
 - `rag-system-export/test-corpora/`
 
-## Acceptance criteria
-- [ ] `rag-system-export` unchanged.
-- [ ] Old Python and Go versions moved to an archive folder.
-- [ ] New Python and Go copies exist, build/import with no errors, and pass tests.
-- [ ] Webpage reflects the final system, links to the Vercel URL and new repo URL, keeps `medosa.app` and `kioken` links.
-- [ ] Both cards use non-empty screenshots from the real live pages, with no missing assets.
-- [ ] Webpage builds cleanly and passes link, asset, and render checks.
-- [ ] Changes committed and pushed (or ready as local commits).
-
-## Status
-Nothing has been executed yet. The Teamwork run is waiting for approval of the prompt above. No files were changed.
+## Status (executed)
+- `rag-system-export` is unchanged. It is committed as the reference.
+- Old Python tree moved to `archive/python-v1/`. Old Go scaffold moved to `archive/go-v1/`. Legacy docs and old studio files moved with the Python archive.
+- New Python port at `prism_py/`: FastAPI, ingestion, hybrid retrieval with RRF, rerank, gate, cited generation, independent verification, repair, in-memory and Postgres stores, R2/local object store. 49 tests pass.
+- New Go port at `prism_go/`: `net/http` API, the same stages, in-memory and Postgres stores (pgx), CLI tools. Build and test results are recorded in the final report.
+- Landing rebuilt for v2: new architecture, pipeline, stack, roadmap, links to the kaio-rag repo and the Vercel deployment.
+- Screenshots captured from the live pages: `landing/src/assets/medosa-app.png` and `landing/src/assets/kaioken-app.png`. Kaioken lives at `https://kaioken.vercel.app/`; `kioken.app` does not resolve, so the live Kaioken site is used.
+- Cards updated: Medosa (`https://medosa.app`) and Kaioken (`https://kaioken.vercel.app/` with its repo link).
+- Vercel project `prism-rag` relinked: root directory `landing`, framework Vite, build `npm run build`, output `dist`, Git repository connected to `BABTICH/kaio-rag`.
 
 ## Notes
 - Project rule: do not use em dashes anywhere in text, comments, UI labels, or docs. Use hyphens, commas, or colons.
-- Open item: the exact `kioken` URL is not confirmed; find it in the landing page source.
+- The old code inside `archive/` predates this rule and still contains em dashes. It was moved, not rewritten, so history stays honest.
