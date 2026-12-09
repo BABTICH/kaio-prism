@@ -1,0 +1,73 @@
+[package]
+name = "medosa-backend"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Web Framework & Async Runtime
+axum = { version = "0.8", features = ["macros", "multipart", "ws"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5" }
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-full", "timeout", "catch-panic", "normalize-path"] }
+
+# Database & Cache
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "macros",
+    "migrate"
+] }
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+moka = { version = "0.12", features = ["future"] }
+
+# HTTP Client & Streaming
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+async-stream = "0.3"
+tokio-util = { version = "0.7", features = ["codec", "io"] }
+futures = "0.3"
+
+# Authentication, Cryptography & Validation
+jsonwebtoken = { version = "11", default-features = false, features = ["use_pem", "aws_lc_rs"] }
+argon2 = "0.5"
+bcrypt = "0.16"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+validator = { version = "0.19", features = ["derive"] }
+# Web Push (VAPID ES256 + RFC 8291 aes128gcm payload encryption), pure Rust.
+p256 = { version = "0.14", features = ["ecdh", "ecdsa"] }
+aes-gcm = "0.10"
+hkdf = "0.12"
+base64 = "0.22"
+rand = "0.8"
+
+# Storage & Ingestion
+aws-sdk-s3 = { version = "1", default-features = false, features = [
+    "behavior-version-latest",
+    "default-https-client",
+    "http-1x",
+    "rt-tokio",
+] }
+pdf-extract = "0.12"
+
+# OpenAPI & Documentation
+utoipa = { version = "6", features = ["axum_extras", "uuid", "chrono"] }
+utoipa-swagger-ui = { version = "10", features = ["axum"] }
+
+# Observability, Configuration & Utilities
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+dotenvy = "0.15"
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1.11"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tikv-jemallocator = "0.6"
