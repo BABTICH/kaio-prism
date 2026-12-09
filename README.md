@@ -1,4 +1,4 @@
-# PRISM RAG
+<img width="902" height="320" alt="PRISM rag-logo" src="https://github.com/user-attachments/assets/717dca9a-e8fc-457d-a1fc-42be006777c5" />
 
 **Precision Retrieval with Intelligent Source Matching**
 
