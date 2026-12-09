@@ -4,28 +4,33 @@ import {
   ArrowRight,
   Search,
   Shield,
+  ShieldCheck,
   Layers,
   AlertTriangle,
   Waves,
   Ban,
   MessageSquare,
   Zap,
-  CheckCircle2,
-  FileText,
   Bot,
   Database,
   Globe,
   Cpu,
   Server,
-  HardDrive,
-  Check,
-  Circle,
   Menu,
   X,
   Activity,
   Terminal,
   ExternalLink,
+  Check,
+  Circle,
 } from 'lucide-react';
+import Prism from './components/Prism/Prism';
+import medosaShot from './assets/medosa-app.png';
+import kaiokenShot from './assets/kaioken-app.png';
+import './App.css';
+
+const REPO_URL = 'https://github.com/BABTICH/kaio-rag';
+const LIVE_URL = 'https://prism-rag-kaio.vercel.app/';
 
 function Github({ size = 16, ...props }) {
   return (
@@ -42,7 +47,7 @@ function Github({ size = 16, ...props }) {
   );
 }
 
-function PrismLogo({ size = 20, className = "nav-logo", ...props }) {
+function PrismLogo({ size = 20, className = 'nav-logo', ...props }) {
   return (
     <svg
       width={size}
@@ -57,8 +62,6 @@ function PrismLogo({ size = 20, className = "nav-logo", ...props }) {
     </svg>
   );
 }
-import Prism from './components/Prism/Prism';
-import './App.css';
 
 /* ─── Scroll hook ────────────────────────────────────────── */
 function useFadeUp() {
@@ -83,7 +86,7 @@ const WHY_CARDS = [
     subtle: 'var(--red-subtle)',
     border: 'var(--red-border)',
     title: 'Exact term failures',
-    body: 'Semantic search returns similar chunks but misses exact terminology, technical codes, and proper nouns - the words that matter most.'
+    body: 'Dense search returns similar chunks but misses exact terminology, drug names, codes, and proper nouns - the words that matter most in a clinical answer.'
   },
   {
     icon: Waves,
@@ -91,99 +94,141 @@ const WHY_CARDS = [
     subtle: 'var(--cyan-subtle)',
     border: 'var(--cyan-border)',
     title: 'Conceptual misses',
-    body: 'Keyword-only search fails at concept-level queries. Two documents can describe the same idea without sharing a single term.'
+    body: 'Keyword-only search fails at concept-level questions. Two passages can describe the same mechanism without sharing a single term.'
   },
   {
     icon: Ban,
     color: 'var(--accent)',
     subtle: 'var(--accent-light)',
     border: 'var(--accent-border)',
-    title: 'No relevance gate',
-    body: 'Without a corrective layer, every retrieved chunk - however irrelevant - is passed blindly to the model, producing hallucinated answers.'
+    title: 'Unverified generation',
+    body: 'Without a gate and an independent verifier, every retrieved chunk - however irrelevant - can become a confident, uncited, unsupported sentence.'
   }
 ];
 
 const LAYERS = [
   {
     num: '01',
+    icon: Layers,
+    color: 'var(--cyan)',
+    subtle: 'var(--cyan-subtle)',
+    border: 'var(--cyan-border)',
+    title: 'Structure-aware ingestion',
+    subtitle: 'Parents for context, children for search',
+    body: 'Markdown headings, paragraphs, tables, and code fences build a real section tree. Parents keep the full passage the model reads; children are small overlapping windows that get embedded. Every chunk carries its section path, so a citation points somewhere a reader can find.',
+    tags: ['PDF / MD / TXT', 'Parent-Child Chunks', 'Section Paths', 'SHA-256 Dedup']
+  },
+  {
+    num: '02',
     icon: Search,
     color: 'var(--cyan)',
     subtle: 'var(--cyan-subtle)',
     border: 'var(--cyan-border)',
-    title: 'Hybrid Retrieval',
-    subtitle: 'BM25 + Vector search, fused with RRF',
-    body: 'Dense semantic search and sparse keyword matching run in parallel. Reciprocal Rank Fusion merges the ranked lists - capturing exact terms and conceptual meaning simultaneously.',
-    tags: ['BM25', 'Vector Search', 'RRF Fusion', 'MongoDB Atlas']
+    title: 'Hybrid retrieval',
+    subtitle: 'pgvector HNSW + PostgreSQL full text, fused with RRF',
+    body: 'Vector search and a language-aware lexical index run over the same corpus. Reciprocal Rank Fusion merges both ranked lists without score normalization, so exact terms and conceptual matches both survive.',
+    tags: ['pgvector', 'french_unaccent', 'RRF k=60', 'Scope Filters']
   },
   {
-    num: '02',
+    num: '03',
+    icon: Zap,
+    color: 'var(--accent)',
+    subtle: 'var(--accent-light)',
+    border: 'var(--accent-border)',
+    title: 'Cross-encoder rerank',
+    subtitle: 'A second, slower opinion on every candidate',
+    body: 'A dedicated reranker rescores candidates against the question, with a chat-based judge as the fallback. Every score carries an explicit scale, 0 to 1 or 0 to 10, so a threshold is never applied to the wrong range.',
+    tags: ['Cohere Rerank', 'LLM Judge', 'Scale Aware', 'Fusion Fallback']
+  },
+  {
+    num: '04',
     icon: Shield,
     color: 'var(--green)',
     subtle: 'var(--green-subtle)',
     border: 'var(--green-border)',
-    title: 'Corrective RAG',
-    subtitle: 'Relevance gate before generation',
-    body: 'A grader scores every retrieved chunk. Chunks below the confidence threshold are discarded. If none pass, PRISM returns a structured "source not found" - never a hallucinated answer.',
-    tags: ['Relevance Grader', 'Confidence Scoring', 'Query Expansion', 'Fallback']
+    title: 'Abstain gate',
+    subtitle: 'Fail closed before generation',
+    body: 'If the best candidate falls below the relevance floor, the pipeline returns a structured abstention and never calls the generator. A missing answer is reported as missing, not filled in from general knowledge.',
+    tags: ['Relevance Floor', 'Fail Closed', 'No Generation on Miss', 'Traceable Gate']
   },
   {
-    num: '03',
-    icon: Layers,
-    color: 'var(--accent)',
-    subtle: 'var(--accent-light)',
-    border: 'var(--accent-border)',
-    title: 'Parent-Child Chunking',
-    subtitle: 'Decouple retrieval from generation context',
-    body: 'Small child chunks are indexed for precision retrieval. When one matches, the full parent section is fetched and passed to the LLM - rich context, not isolated fragments.',
-    tags: ['Child Chunks', 'Parent Sections', 'Full Context', 'Embeddings']
+    num: '05',
+    icon: ShieldCheck,
+    color: 'var(--green)',
+    subtle: 'var(--green-subtle)',
+    border: 'var(--green-border)',
+    title: 'Cited generation + verification',
+    subtitle: 'Every claim checked against the passage it cites',
+    body: 'The generator must end every factual sentence with a [cN] marker. A separate non-reasoning verifier splits the answer into atomic claims and checks each one against its cited passage. One repair pass may remove unsupported claims; if anything still fails, the whole answer is dropped.',
+    tags: ['[cN] Citations', 'Independent Verifier', 'Repair Once', 'Abstain on Failure']
   }
 ];
 
 const PIPELINE = [
-  { icon: MessageSquare, label: 'User Query', sub: 'Rewrite / expand' },
-  { icon: Zap, label: 'Hybrid Retrieval', sub: 'BM25 + Vector → RRF' },
-  { icon: CheckCircle2, label: 'Corrective Gate', sub: 'Score each chunk' },
-  { icon: FileText, label: 'Parent Fetch', sub: 'Full section context' },
-  { icon: Bot, label: 'LLM Generation', sub: 'Grounded answer' },
+  { icon: MessageSquare, label: 'User Query', sub: 'Scoped or global' },
+  { icon: Zap, label: 'Hybrid Retrieval', sub: 'Vector + FTS → RRF' },
+  { icon: Search, label: 'Rerank', sub: 'Score every candidate' },
+  { icon: Shield, label: 'Abstain Gate', sub: 'Floor or refuse' },
+  { icon: Bot, label: 'Cited Generation', sub: '[cN] on every claim' },
+  { icon: ShieldCheck, label: 'Verify + Repair', sub: 'Unsupported → abstain' },
 ];
 
 const STACK = [
-  { icon: Database, name: 'MongoDB Atlas', role: 'Hybrid Search' },
-  { icon: Globe, name: 'OpenRouter', role: 'Embedding Model' },
-  { icon: Cpu, name: 'NVIDIA Nemotron 3', role: 'Language Model' },
-  { icon: Server, name: 'FastAPI', role: 'Backend API' },
-  { icon: HardDrive, name: 'Redis', role: 'Cache Layer' },
+  { icon: Database, name: 'PostgreSQL + pgvector', role: 'Hybrid Search' },
+  { icon: Globe, name: 'OpenRouter', role: 'Model Gateway' },
+  { icon: Cpu, name: 'DeepSeek V4.1 Flash', role: 'Generator' },
+  { icon: ShieldCheck, name: 'GPT-4.1 Mini', role: 'Independent Verifier' },
+  { icon: Server, name: 'Rust + Axum', role: 'Reference Backend' },
 ];
 
 const ROADMAP = [
+  { done: true, text: 'Structure-aware parent-child ingestion' },
   { done: true, text: 'Hybrid retrieval with RRF' },
-  { done: true, text: 'Corrective relevance grader' },
-  { done: true, text: 'Parent-child chunking' },
-  { done: false, text: 'Agentic loop for multi-step queries' },
-  { done: false, text: 'RAG-Fusion (multi-query variant)' },
-  { done: false, text: 'Evaluation benchmarks - RAGAS integration' },
+  { done: true, text: 'Cross-encoder reranking with scale tracking' },
+  { done: true, text: 'Abstain gate before generation' },
+  { done: true, text: 'Cited generation with independent claim verification' },
+  { done: true, text: 'Repair once, then fail closed' },
+  { done: true, text: 'Per-request answer traces' },
+  { done: false, text: 'Queue-backed ingestion with retries and a stale-job reaper' },
+  { done: false, text: 'Streaming answer endpoint' },
 ];
 
 const PRODUCTION_PROJECTS = [
   {
-    name: 'MedCore',
-    url: 'http://medcore-three.vercel.app/',
-    description: 'Online platform for Moroccan medical students preparing residency exams. Built with AI-integrated tutoring, structured programs, and simulation exams. Uses PRISM RAG to power zero-hallucination medical literature search and grounded Q&A.',
+    name: 'Medosa',
+    url: 'https://medosa.app',
+    repo: null,
+    shot: medosaShot,
+    shotAlt: 'Medosa homepage: Master Medicine. Propel Your Future.',
+    lang: 'fr',
+    mono: false,
+    description: 'The all-in-one study platform for Moroccan medical students preparing the residency exam. Structured programs, AI tutoring, simulation exams, and PRISM RAG behind grounded course search and cited answers.',
+    tagline: 'Master Medicine. Propel Your Future.',
+    tags: ['Medical Education', 'Residency Prep', 'Grounded Q&A', 'French Corpus'],
     brandColor: '#7c3aed',
     brandBg: 'rgba(124, 58, 237, 0.08)',
     brandBorder: 'rgba(124, 58, 237, 0.22)',
     accentGlow: 'rgba(139, 92, 246, 0.15)',
-    tags: ['Medical AI', 'Zero Hallucinations', 'Residency Prep', 'Exam Simulation']
+    icon: Activity,
+    cardClass: 'medosa',
   },
   {
-    name: 'kaioken',
+    name: 'Kaioken',
     url: 'https://kaioken.vercel.app/',
-    description: 'One Go binary, two faces: a chat agent that edits your repo behind diff approval, and a knowledge engine that turns any codebase into deep wikis, knowledge cards and skills. Uses PRISM RAG as the retrieval backbone.',
+    repo: 'https://github.com/babtix/kaioken',
+    shot: kaiokenShot,
+    shotAlt: 'Kaioken homepage: your agent should not be able to guess.',
+    lang: 'go',
+    mono: true,
+    description: 'A terminal AI coding agent and knowledge engine. Deterministic AST indexing turns a repository into cited wikis, knowledge cards, and skills. PRISM RAG supplies the retrieval and grounding layer behind its answers.',
+    tagline: 'Your agent should not be able to guess.',
+    tags: ['Terminal Agent', 'AST Indexing', 'Cited Wikis', 'Go Binary'],
     brandColor: '#f97316',
     brandBg: 'rgba(249, 115, 22, 0.08)',
     brandBorder: 'rgba(249, 115, 22, 0.22)',
     accentGlow: 'rgba(239, 68, 68, 0.12)',
-    tags: ['CLI Tool', 'Codebase Wikis', 'Knowledge Engine', 'Go Binary']
+    icon: Terminal,
+    cardClass: 'kaioken',
   }
 ];
 
@@ -206,8 +251,19 @@ function Nav() {
             <a href="#architecture" className="nav-link">Architecture</a>
             <a href="#pipeline" className="nav-link">Pipeline</a>
             <a href="#powered-by" className="nav-link">Projects</a>
+            <a href="#stack" className="nav-link">Stack</a>
             <a
-              href="https://github.com/babtix/PRISM_RAG"
+              href={LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-live"
+              id="nav-live-btn"
+            >
+              <ExternalLink size={14} />
+              Live
+            </a>
+            <a
+              href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="nav-gh"
@@ -235,8 +291,18 @@ function Nav() {
         <a href="#architecture" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Architecture</a>
         <a href="#pipeline" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
         <a href="#powered-by" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Projects</a>
+        <a href="#stack" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Stack</a>
         <a
-          href="https://github.com/babtix/PRISM_RAG"
+          href={LIVE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mobile-menu-link"
+          onClick={() => setIsOpen(false)}
+        >
+          Live deployment
+        </a>
+        <a
+          href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-primary mobile-menu-gh"
@@ -274,14 +340,15 @@ function HeroSection() {
       <div className="hero-veil" aria-hidden="true" />
 
       <div className="hero-body">
-        <p className="hero-eyebrow fade-up">Production-grade RAG architecture</p>
+        <p className="hero-eyebrow fade-up">Fail-closed RAG architecture</p>
         <h1 className="hero-title fade-up" id="hero-heading">PRISM RAG</h1>
         <p className="hero-sub fade-up">
           Precision Retrieval with Intelligent Source Matching
         </p>
         <p className="hero-desc fade-up">
-          A unified pipeline combining Hybrid Retrieval, Corrective RAG, and
-          Parent-Child Chunking - built for domains where accuracy is non-negotiable.
+          Structure-aware ingestion, hybrid retrieval, an abstain gate, and an
+          independent claim verifier. Built for domains where a wrong answer is
+          worse than no answer.
         </p>
         <div className="hero-actions fade-up">
           <a href="#architecture" className="btn-primary" id="hero-explore-btn">
@@ -289,7 +356,7 @@ function HeroSection() {
             <ArrowRight size={16} />
           </a>
           <a
-            href="https://github.com/babtix/PRISM_RAG"
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ghost"
@@ -297,6 +364,16 @@ function HeroSection() {
           >
             <Github size={16} />
             View on GitHub
+          </a>
+          <a
+            href={LIVE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost"
+            id="hero-live-btn"
+          >
+            <ExternalLink size={16} />
+            Live deployment
           </a>
         </div>
       </div>
@@ -315,16 +392,20 @@ function StatsStrip() {
       <div className="container">
         <div className="stats">
           <div className="stat">
-            <span className="stat-value">2×</span>
-            <span className="stat-label">Retrieval modes fused</span>
+            <span className="stat-value">2</span>
+            <span className="stat-label">Retrieval arms fused</span>
           </div>
           <div className="stat">
-            <span className="stat-value">3</span>
+            <span className="stat-value">5</span>
             <span className="stat-label">Pipeline layers</span>
           </div>
           <div className="stat">
+            <span className="stat-value">1</span>
+            <span className="stat-label">Independent verifier</span>
+          </div>
+          <div className="stat">
             <span className="stat-value">0</span>
-            <span className="stat-label">Hallucinations on miss</span>
+            <span className="stat-label">Unchecked claims shipped</span>
           </div>
           <div className="stat">
             <span className="stat-value">MIT</span>
@@ -345,8 +426,9 @@ function WhySection() {
           <h4>The problem</h4>
           <h2 id="why-heading">Why most RAG pipelines fail</h2>
           <p className="section-sub">
-            Most pipelines fail not because the model is weak - but because the
-            retrieval layer is imprecise. PRISM addresses all three failure modes.
+            Most pipelines fail not because the model is weak, but because the
+            retrieval layer is imprecise and nothing checks the answer afterwards.
+            PRISM addresses all three failure modes.
           </p>
         </header>
 
@@ -387,10 +469,11 @@ function ArchSection() {
       <div className="container">
         <header className="section-head fade-up">
           <h4>Architecture</h4>
-          <h2 id="arch-heading">Three layers, one pipeline</h2>
+          <h2 id="arch-heading">Five layers, one fail-closed pipeline</h2>
           <p className="section-sub">
-            Each layer solves a distinct failure mode. Together they retrieve
-            precisely, validate honestly, and generate with full context.
+            Each layer removes a distinct way an answer can go wrong. Retrieval is
+            fused, reranked, gated, cited, and independently verified before any
+            text reaches the caller.
           </p>
         </header>
 
@@ -401,7 +484,7 @@ function ArchSection() {
               <article
                 key={layer.num}
                 className="arch-row fade-up"
-                style={{ transitionDelay: `${i * 0.12}s`, '--layer-accent': layer.color }}
+                style={{ transitionDelay: `${i * 0.1}s`, '--layer-accent': layer.color }}
               >
                 <div className="arch-left">
                   <div
@@ -448,9 +531,10 @@ function PipelineSection() {
       <div className="container">
         <header className="section-head fade-up">
           <h4>End-to-end flow</h4>
-          <h2 id="pipeline-heading">Query to answer</h2>
+          <h2 id="pipeline-heading">Query to verified answer</h2>
           <p className="section-sub">
-            Every step is intentional - from raw input to a grounded, honest response.
+            Every stage has a refusal path. The pipeline is allowed to say "not in
+            the corpus" at two different points, and both are recorded.
           </p>
         </header>
 
@@ -479,10 +563,12 @@ function PipelineSection() {
             <Ban size={16} strokeWidth={1.75} color="var(--red)" />
           </div>
           <div>
-            <p className="callout-title">When the corrective gate fails</p>
+            <p className="callout-title">When the gate or the verifier refuses</p>
             <p>
-              If no chunks pass the relevance threshold, PRISM returns a structured{' '}
-              <code>source_not_found</code> response - never a hallucinated answer.
+              If no chunk passes the relevance floor, PRISM returns an abstention
+              before generation. If generated claims fail verification after one
+              repair pass, the answer is dropped. Both cases return{' '}
+              <code>answer: null</code> with the gate that refused.
             </p>
           </div>
         </div>
@@ -493,7 +579,6 @@ function PipelineSection() {
 
 /* ─── Powered By / Deployments ───────────────────────────── */
 function PoweredBySection() {
-  const [m, k] = PRODUCTION_PROJECTS;
   return (
     <section className="section section-sep" id="powered-by" aria-labelledby="powered-by-heading">
       <div className="container">
@@ -501,112 +586,101 @@ function PoweredBySection() {
           <h4>Production deployments</h4>
           <h2 id="powered-by-heading">Powered by PRISM RAG</h2>
           <p className="section-sub">
-            Real-world applications relying on PRISM RAG for high-precision retrieval and hallucination-free generation.
+            Real products using PRISM RAG for precise retrieval and grounded
+            generation. Screenshots are captured from the live sites.
           </p>
         </header>
 
         <div className="showcase-grid">
-
-          {/* MedCore card - violet/purple brand identity */}
-          <article
-            className="showcase-card showcase-card--medcore fade-up"
-            style={{
-              '--card-color': m.brandColor,
-              '--card-bg': m.brandBg,
-              '--card-border': m.brandBorder,
-              '--card-glow': m.accentGlow,
-            }}
-          >
-            <div className="sc-inner">
-              <div className="sc-header">
-                <div className="sc-logo">
-                  <div className="sc-logo-icon" style={{ background: m.brandBg, border: `1px solid ${m.brandBorder}`, color: m.brandColor }}>
-                    <Activity size={20} strokeWidth={2} />
+          {PRODUCTION_PROJECTS.map((project, index) => {
+            const Icon = project.icon;
+            return (
+              <article
+                key={project.name}
+                className={`showcase-card showcase-card--${project.cardClass} fade-up`}
+                style={{
+                  '--card-color': project.brandColor,
+                  '--card-bg': project.brandBg,
+                  '--card-border': project.brandBorder,
+                  '--card-glow': project.accentGlow,
+                  transitionDelay: `${index * 0.1}s`,
+                }}
+              >
+                <div className="sc-inner">
+                  <div className="sc-header">
+                    <div className="sc-logo">
+                      <div
+                        className="sc-logo-icon"
+                        style={{
+                          background: project.brandBg,
+                          border: `1px solid ${project.brandBorder}`,
+                          color: project.brandColor,
+                        }}
+                      >
+                        <Icon size={20} strokeWidth={project.mono ? 1.75 : 2} />
+                      </div>
+                      <div>
+                        <span className={`sc-name${project.mono ? ' sc-name--mono' : ''}`}>
+                          {project.name}
+                        </span>
+                        <span className={`sc-lang${project.lang === 'go' ? ' sc-lang--go' : ''}`}>
+                          {project.lang}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="sc-actions">
+                      {project.repo && (
+                        <a
+                          href={project.repo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sc-repo-btn"
+                          style={{ borderColor: project.brandBorder, color: project.brandColor }}
+                          id={`showcase-${project.cardClass}-repo`}
+                        >
+                          <Github size={12} />
+                          Repo
+                        </a>
+                      )}
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`sc-visit-btn sc-visit-btn--${project.cardClass}`}
+                        id={`showcase-${project.cardClass}-link`}
+                      >
+                        Visit <ExternalLink size={12} strokeWidth={2} />
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <span className="sc-name">{m.name}</span>
-                    <span className="sc-lang">fr</span>
+
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sc-shot"
+                    aria-label={`Open ${project.name}`}
+                  >
+                    <img src={project.shot} alt={project.shotAlt} loading="lazy" />
+                  </a>
+
+                  <p className="sc-desc">{project.description}</p>
+
+                  <div className="sc-footer">
+                    {project.tags.map(t => (
+                      <span
+                        key={t}
+                        className={`sc-tag${project.lang === 'go' ? ' sc-tag--kaioken' : ''}`}
+                        style={{ borderColor: project.brandBorder, color: project.brandColor }}
+                      >
+                        {t}
+                      </span>
+                    ))}
                   </div>
                 </div>
-                <a href={m.url} target="_blank" rel="noopener noreferrer" className="sc-visit-btn sc-visit-btn--medcore" id="showcase-medcore-link">
-                  Visit <ExternalLink size={12} strokeWidth={2} />
-                </a>
-              </div>
-
-              <div className="sc-hero sc-hero--medcore">
-                <div className="sc-hero-orb" />
-                <p className="sc-tagline">
-                  <span style={{ color: m.brandColor }}>Maîtrisez la Médecine.</span><br />
-                  Propulsez votre Avenir.
-                </p>
-              </div>
-
-              <p className="sc-desc">{m.description}</p>
-
-              <div className="sc-footer">
-                {m.tags.map(t => (
-                  <span key={t} className="sc-tag sc-tag--medcore" style={{ borderColor: m.brandBorder, color: m.brandColor }}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
-
-          {/* Kaioken card - terminal/flame brand identity */}
-          <article
-            className="showcase-card showcase-card--kaioken fade-up"
-            style={{
-              '--card-color': k.brandColor,
-              '--card-bg': k.brandBg,
-              '--card-border': k.brandBorder,
-              '--card-glow': k.accentGlow,
-              transitionDelay: '0.1s'
-            }}
-          >
-            <div className="sc-inner">
-              <div className="sc-header">
-                <div className="sc-logo">
-                  <div className="sc-logo-icon" style={{ background: k.brandBg, border: `1px solid ${k.brandBorder}` }}>
-                    <Terminal size={20} strokeWidth={1.75} style={{ color: k.brandColor }} />
-                  </div>
-                  <div>
-                    <span className="sc-name sc-name--mono">{k.name}</span>
-                    <span className="sc-lang sc-lang--go">go</span>
-                  </div>
-                </div>
-                <a href={k.url} target="_blank" rel="noopener noreferrer" className="sc-visit-btn sc-visit-btn--kaioken" id="showcase-kaioken-link">
-                  Visit <ExternalLink size={12} strokeWidth={2} />
-                </a>
-              </div>
-
-              <div className="sc-hero sc-hero--kaioken">
-                <div className="sc-terminal-dots">
-                  <span /><span /><span />
-                </div>
-                <p className="sc-terminal-line">
-                  <span className="sc-prompt">$</span> kaioken scan ./repo
-                </p>
-                <p className="sc-terminal-line sc-terminal-out" style={{ color: k.brandColor }}>
-                  indexing 1,247 files - building knowledge graph...
-                </p>
-                <p className="sc-terminal-line sc-terminal-out" style={{ color: '#ef4444' }}>
-                  PRISM RAG retrieval ready
-                </p>
-              </div>
-
-              <p className="sc-desc">{k.description}</p>
-
-              <div className="sc-footer">
-                {k.tags.map(t => (
-                  <span key={t} className="sc-tag sc-tag--kaioken" style={{ borderColor: k.brandBorder, color: k.brandColor }}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
-
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -622,8 +696,9 @@ function StackSection() {
           <h4>Technology</h4>
           <h2 id="stack-heading">Reference stack</h2>
           <p className="section-sub">
-            Stack-agnostic at the retrieval layer. Any vector database,
-            embedding model, or LLM can be swapped in.
+            The retrieval contract is stack-agnostic. This is the reference
+            deployment: PostgreSQL for both arms, OpenRouter for models, and a
+            Rust/Axum service around the pipeline.
           </p>
         </header>
 
@@ -657,7 +732,7 @@ function RoadmapSection() {
       <div className="container container-narrow">
         <header className="section-head fade-up">
           <h4>Roadmap</h4>
-          <h2 id="roadmap-heading">What's next</h2>
+          <h2 id="roadmap-heading">What ships today</h2>
         </header>
         <ul className="roadmap fade-up" role="list">
           {ROADMAP.map(item => (
@@ -686,15 +761,15 @@ function CTASection() {
           Start building precise RAG
         </h2>
         <p className="cta-desc fade-up">
-          Clone the repo, set your environment variables, and have a
-          production-grade retrieval pipeline running in minutes.
+          Clone the repository, point it at PostgreSQL with pgvector, set your
+          OpenRouter key, and run the ingestion and search pipelines locally.
         </p>
         <div className="cta-code fade-up">
-          <code>git clone https://github.com/babtix/PRISM_RAG.git</code>
+          <code>git clone https://github.com/BABTICH/kaio-rag.git</code>
         </div>
         <div className="hero-actions fade-up" style={{ justifyContent: 'center' }}>
           <a
-            href="https://github.com/babtix/PRISM_RAG"
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
@@ -703,7 +778,20 @@ function CTASection() {
             <Github size={16} />
             Clone on GitHub
           </a>
+          <a
+            href={LIVE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost"
+            id="cta-live-btn"
+          >
+            <ExternalLink size={16} />
+            Open live deployment
+          </a>
         </div>
+        <p className="cta-note fade-up">
+          Live at <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">prism-rag-kaio.vercel.app</a>
+        </p>
       </div>
     </section>
   );
@@ -723,7 +811,10 @@ function Footer() {
           <a href="https://github.com/babtix" target="_blank" rel="noopener noreferrer">
             @babtix
           </a>
-          {' '}· MIT License
+          {' '}· MIT License ·{' '}
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            kaio-rag
+          </a>
         </p>
       </div>
     </footer>
