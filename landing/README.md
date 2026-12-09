@@ -1,16 +1,55 @@
-# React + Vite
+# PRISM RAG landing page
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The public page for PRISM RAG, a fail-closed retrieval and generation pipeline.
 
-Currently, two official plugins are available:
+- Live: <https://prism-rag-kaio.vercel.app/>
+- Repository: <https://github.com/BABTICH/kaio-rag>
+- Reference implementation: <https://github.com/BABTICH/kaio-rag/tree/main/rag-system-export>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What the page covers
 
-## React Compiler
+- The three failure modes the architecture addresses
+- The five pipeline layers: structure-aware ingestion, hybrid retrieval with RRF, cross-encoder rerank, abstain gate, cited generation with independent verification
+- The end-to-end query flow and both refusal points
+- Two production deployments, Medosa and Kaioken, with screenshots captured from the live sites
+- The reference stack and the current roadmap
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the Oxlint configuration
+React 19, Vite 8, lucide-react, and an OGL/WebGL prism in the hero. Styles are plain CSS in `src/App.css` and `src/index.css`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Develop
+
+```bash
+npm install
+npm run dev
+```
+
+## Build and check
+
+```bash
+npm run build
+npm run lint
+npm run preview
+```
+
+The build writes to `dist/`.
+
+## Deployment
+
+The Vercel project `prism-rag` deploys this page:
+
+- Root directory: `landing`
+- Framework: Vite
+- Install command: `npm install`
+- Build command: `npm run build`
+- Output directory: `dist`
+
+The project is connected to `BABTICH/kaio-rag`, so a push to `main` deploys production.
+
+## Assets
+
+- `src/assets/medosa-app.png` captured from <https://medosa.app>
+- `src/assets/kaioken-app.png` captured from <https://kaioken.vercel.app/>
+
+Both cards link to the live product. The Kaioken card also links to its source repository.
