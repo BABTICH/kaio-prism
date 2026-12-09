@@ -253,16 +253,6 @@ function Nav() {
             <a href="#powered-by" className="nav-link">Projects</a>
             <a href="#stack" className="nav-link">Stack</a>
             <a
-              href={LIVE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-live"
-              id="nav-live-btn"
-            >
-              <ExternalLink size={14} />
-              Live
-            </a>
-            <a
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -292,15 +282,6 @@ function Nav() {
         <a href="#pipeline" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
         <a href="#powered-by" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Projects</a>
         <a href="#stack" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Stack</a>
-        <a
-          href={LIVE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mobile-menu-link"
-          onClick={() => setIsOpen(false)}
-        >
-          Live deployment
-        </a>
         <a
           href={REPO_URL}
           target="_blank"

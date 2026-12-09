@@ -107,22 +107,6 @@
 }
 .nav-gh:hover { background: var(--bg-2); border-color: var(--border-0); color: var(--text-0); opacity: 1; }
 
-.nav-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-light);
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  margin-left: 8px;
-}
-.nav-live:hover { background: var(--bg-2); border-color: var(--accent); color: var(--text-0); opacity: 1; }
-
 /* ─── Hero ───────────────────────────────────────────────── */
 .hero {
   position: relative;
