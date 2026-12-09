@@ -69,6 +69,41 @@ CREATE TABLE IF NOT EXISTS rag_v2_child_chunks (
     CONSTRAINT uq_rag_v2_doc_child_chunk_index UNIQUE (document_id, chunk_index)
 );
 
+-- Databases created by the first draft used chunk_id. Rename it to the final
+-- chunk_index name when the old column is still present.
+-- The guard is a no-op on a fresh database and on a database already renamed.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'rag_v2_parent_chunks'
+          AND column_name = 'chunk_id'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'rag_v2_parent_chunks'
+          AND column_name = 'chunk_index'
+    ) THEN
+        ALTER TABLE rag_v2_parent_chunks RENAME COLUMN chunk_id TO chunk_index;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'rag_v2_child_chunks'
+          AND column_name = 'chunk_id'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'rag_v2_child_chunks'
+          AND column_name = 'chunk_index'
+    ) THEN
+        ALTER TABLE rag_v2_child_chunks RENAME COLUMN chunk_id TO chunk_index;
+    END IF;
+END
+$$;
+
 CREATE INDEX IF NOT EXISTS idx_rag_v2_child_chunks_embedding_hnsw
     ON rag_v2_child_chunks USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 64);
