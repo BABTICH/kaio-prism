@@ -187,7 +187,14 @@ const Prism = ({
           col = clamp(hueRotation(uHueShift) * col, 0.0, 1.0);
         }
 
-        gl_FragColor = vec4(col, o.a);
+        vec2 edgeUv = gl_FragCoord.xy / iResolution.xy;
+        float edgeFade =
+          smoothstep(0.0, 0.16, edgeUv.x) *
+          smoothstep(0.0, 0.16, 1.0 - edgeUv.x) *
+          smoothstep(0.0, 0.16, edgeUv.y) *
+          smoothstep(0.0, 0.16, 1.0 - edgeUv.y);
+
+        gl_FragColor = vec4(col, o.a * edgeFade);
       }
     `;
 

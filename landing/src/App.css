@@ -163,8 +163,8 @@
       90deg,
       rgba(8, 8, 11, 0.95) 0%,
       rgba(8, 8, 11, 0.82) 34%,
-      rgba(8, 8, 11, 0.36) 64%,
-      rgba(8, 8, 11, 0.55) 100%
+      rgba(8, 8, 11, 0.30) 64%,
+      rgba(8, 8, 11, 0.38) 100%
     ),
     linear-gradient(
       180deg,
@@ -179,15 +179,18 @@
 
 .hero-inner {
   position: relative;
-  z-index: 3;
+  z-index: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
   align-items: center;
-  gap: clamp(28px, 5vw, 64px);
+  gap: clamp(24px, 4vw, 52px);
   width: 100%;
+  max-width: 1240px;
 }
 
 .hero-copy {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -288,8 +291,9 @@
 
 .hero-visual {
   position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 520px;
+  max-width: 620px;
   aspect-ratio: 1;
   justify-self: end;
 }
@@ -300,6 +304,22 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(155, 140, 255, 0.20) 0%, rgba(90, 200, 250, 0.08) 45%, transparent 70%);
   filter: blur(34px);
+  pointer-events: none;
+}
+.hero-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 52%,
+    rgba(8, 8, 11, 0.35) 70%,
+    rgba(8, 8, 11, 0.9) 92%,
+    rgba(8, 8, 11, 0.98) 100%
+  );
   pointer-events: none;
 }
 .hero-visual .prism-container {
@@ -324,7 +344,7 @@
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1732,4 +1752,19 @@
 @media (max-width: 600px) {
   .dd-table-row { grid-template-columns: repeat(var(--dd-cols, 2), minmax(0, 1fr)); font-size: 0.6875rem; }
   .dd-block { padding: 15px 16px; }
+}
+
+@media (min-width: 981px) and (max-width: 1200px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 32px;
+  }
+  .hero-title { font-size: clamp(2.8rem, 6.2vw, 4.8rem); }
+}
+
+.hero .hero-inner { max-width: 1240px; }
+
+.hero-visual canvas {
+  border-radius: 50%;
+  mix-blend-mode: screen;
 }

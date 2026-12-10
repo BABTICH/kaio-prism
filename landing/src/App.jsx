@@ -768,7 +768,7 @@ function HeroSection() {
             timeScale={0.55}
             height={4.2}
             baseWidth={5.4}
-            scale={1.9}
+            scale={3.4}
             hueShift={0}
             colorFrequency={0.85}
             noise={0}
