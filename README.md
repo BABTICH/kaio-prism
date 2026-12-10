@@ -207,4 +207,4 @@ MIT
 
 ## Author
 
-Built by [@babtix](https://github.com/babtix) while shipping a SaaS product in a domain where retrieval accuracy is non-negotiable.
+Built by [@babtich](https://github.com/babtich) while shipping a SaaS product in a domain where retrieval accuracy is non-negotiable.
