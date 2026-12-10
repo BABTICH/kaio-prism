@@ -23,7 +23,6 @@ import {
   Check,
   Circle,
 } from 'lucide-react';
-import Prism from './components/Prism/Prism';
 import medosaShot from './assets/medosa-app.png';
 import kaiokenShot from './assets/kaioken-app.png';
 import './App.css';
@@ -42,6 +41,56 @@ function Github({ size = 16, ...props }) {
       {...props}
     >
       <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
+    </svg>
+  );
+}
+
+function PrismMark() {
+  return (
+    <svg className="prism-svg" viewBox="0 0 360 430" role="img" aria-label="Kaio Prism">
+      <defs>
+        <linearGradient id="prismTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#eef1ff" stopOpacity="0.96" />
+          <stop offset="55%" stopColor="#9b8cff" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#5ac8fa" stopOpacity="0.48" />
+        </linearGradient>
+        <linearGradient id="prismLeft" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9b8cff" stopOpacity="0.36" />
+          <stop offset="100%" stopColor="#0b0b12" stopOpacity="0.18" />
+        </linearGradient>
+        <linearGradient id="prismRight" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#5ac8fa" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#0b0b12" stopOpacity="0.14" />
+        </linearGradient>
+        <linearGradient id="prismEdge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#5ac8fa" stopOpacity="0.25" />
+        </linearGradient>
+        <linearGradient id="prismShine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#5ac8fa" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="180" cy="402" rx="120" ry="15" fill="rgba(0, 0, 0, 0.52)" />
+      <g className="prism-svg__body">
+        <polygon points="30,135 180,45 180,285 30,375" fill="url(#prismLeft)" />
+        <polygon points="180,45 330,135 330,375 180,285" fill="url(#prismRight)" />
+        <polygon points="180,45 330,135 30,135" fill="url(#prismTop)" />
+        <polygon className="prism-svg__shine" points="180,45 330,135 330,375 180,285" fill="url(#prismShine)" />
+        <polyline
+          points="180,45 30,135 30,375 180,285 330,375 330,135 180,45"
+          fill="none"
+          stroke="url(#prismEdge)"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <line x1="180" y1="45" x2="180" y2="285" stroke="rgba(255, 255, 255, 0.48)" strokeWidth="1.1" />
+        <line x1="30" y1="135" x2="180" y2="285" stroke="rgba(255, 255, 255, 0.20)" strokeWidth="1" />
+        <line x1="330" y1="135" x2="180" y2="285" stroke="rgba(255, 255, 255, 0.20)" strokeWidth="1" />
+        <circle cx="180" cy="45" r="3" fill="#ffffff" opacity="0.9" />
+      </g>
     </svg>
   );
 }
@@ -763,20 +812,7 @@ function HeroSection() {
             alt=""
             decoding="async"
           />
-          <Prism
-            animationType="3drotate"
-            timeScale={0.55}
-            height={4.2}
-            baseWidth={5.4}
-            scale={3.4}
-            hueShift={0}
-            colorFrequency={0.85}
-            noise={0}
-            glow={0.65}
-            bloom={1.0}
-            suspendWhenOffscreen={true}
-            transparent={true}
-          />
+          <PrismMark />
           <div className="hero-visual-frame">
             <span className="hero-visual-dot" />
             fail-closed pipeline
