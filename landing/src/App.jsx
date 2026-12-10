@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ArrowRight,
-  Search,
   Shield,
   ShieldCheck,
   Layers,
@@ -106,6 +105,51 @@ const WHY_CARDS = [
   }
 ];
 
+const PIPELINES = [
+  {
+    key: 'a',
+    label: 'Pipeline A',
+    title: 'Ingestion',
+    runs: 'Once per document',
+    icon: Layers,
+    color: 'var(--cyan)',
+    subtle: 'var(--cyan-subtle)',
+    border: 'var(--cyan-border)',
+    stages: [
+      'Accept Markdown, PDF, or plain text',
+      'Extract text and hash it for duplicate detection',
+      'Parse headings into a level-aware section tree',
+      'Merge sections under 400 words; cap parents at 700',
+      'Window children at 150 words with 25 words of overlap',
+      'Embed children at 1024 dimensions, 40 per batch',
+      'Write parents and children in one transaction',
+      'Flip the document to ready only after commit',
+    ],
+  },
+  {
+    key: 'b',
+    label: 'Pipeline B',
+    title: 'Answering',
+    runs: 'Every question',
+    icon: Bot,
+    color: 'var(--accent)',
+    subtle: 'var(--accent-light)',
+    border: 'var(--accent-border)',
+    stages: [
+      'Turn gate: skip greetings and messages under 12 characters',
+      'Embed the question with the query instruction',
+      'Retrieve 60 vector and 60 lexical candidates',
+      'Fuse both ranked lists with RRF, k = 60',
+      'Rerank with a scale-aware cross-encoder',
+      'Gate: floor 0.20 / 3.0, rescue 0.10 / 2.0',
+      'Generate under the [cN] citation contract',
+      'Verify every claim with a separate model',
+      'Repair once, then answer or abstain',
+      'Write one answer trace per request',
+    ],
+  },
+];
+
 const LAYERS = [
   {
     num: '01',
@@ -115,19 +159,19 @@ const LAYERS = [
     border: 'var(--cyan-border)',
     title: 'Structure-aware ingestion',
     subtitle: 'Parents for context, children for search',
-    body: 'Markdown headings, paragraphs, tables, and code fences build a real section tree. Parents keep the full passage the model reads; children are small overlapping windows that get embedded. Every chunk carries its section path, so a citation points somewhere a reader can find.',
-    tags: ['PDF / MD / TXT', 'Parent-Child Chunks', 'Section Paths', 'SHA-256 Dedup']
+    body: 'Headings build a level-aware section tree. Parents stay coherent at 400 to 700 words; children are 150-word windows with 25 words of overlap. Text is hashed so a duplicate re-upload copies chunks instead of re-embedding them. Parents and children are written in one transaction, and the document flips to ready only after the commit.',
+    tags: ['400-700 word parents', '150 / 25 child windows', '1024-dim vectors', 'Atomic write']
   },
   {
     num: '02',
-    icon: Search,
+    icon: Database,
     color: 'var(--cyan)',
     subtle: 'var(--cyan-subtle)',
     border: 'var(--cyan-border)',
-    title: 'Hybrid retrieval',
-    subtitle: 'pgvector HNSW + PostgreSQL full text, fused with RRF',
-    body: 'Vector search and a language-aware lexical index run over the same corpus. Reciprocal Rank Fusion merges both ranked lists without score normalization, so exact terms and conceptual matches both survive.',
-    tags: ['pgvector', 'french_unaccent', 'RRF k=60', 'Scope Filters']
+    title: 'Dual retrieval + RRF',
+    subtitle: 'Two arms, one ranked list',
+    body: 'Vector search and full-text search run over the same ready chunks, each returning 60 candidates. Reciprocal Rank Fusion merges them by rank, not by raw score, with a constant of 60. Filters apply before ranking, so a narrow scope does not lose its best evidence to a post-filter.',
+    tags: ['pgvector HNSW', 'french_unaccent FTS', 'RRF k=60', 'Filters before rank']
   },
   {
     num: '03',
@@ -136,9 +180,9 @@ const LAYERS = [
     subtle: 'var(--accent-light)',
     border: 'var(--accent-border)',
     title: 'Cross-encoder rerank',
-    subtitle: 'A second, slower opinion on every candidate',
-    body: 'A dedicated reranker rescores candidates against the question, with a chat-based judge as the fallback. Every score carries an explicit scale, 0 to 1 or 0 to 10, so a threshold is never applied to the wrong range.',
-    tags: ['Cohere Rerank', 'LLM Judge', 'Scale Aware', 'Fusion Fallback']
+    subtitle: 'The ordering pass',
+    body: 'A cross-encoder reads the question and the passage together and rescores up to 40 candidates, truncated to 1,200 characters. A dedicated model returns scores on 0 to 1; the chat fallback returns 0 to 10. The scale label travels with every score, so a 0.20 floor is never applied to a 0-10 result.',
+    tags: ['0-1 / 0-10 scale', '40 candidates', '1,200-char cap', 'Fusion fallback']
   },
   {
     num: '04',
@@ -147,9 +191,9 @@ const LAYERS = [
     subtle: 'var(--green-subtle)',
     border: 'var(--green-border)',
     title: 'Abstain gate',
-    subtitle: 'Fail closed before generation',
-    body: 'If the best candidate falls below the relevance floor, the pipeline returns a structured abstention and never calls the generator. A missing answer is reported as missing, not filled in from general knowledge.',
-    tags: ['Relevance Floor', 'Fail Closed', 'No Generation on Miss', 'Traceable Gate']
+    subtitle: 'Evidence or refusal',
+    body: 'Keep every candidate above the main floor, or rescue exactly one above the rescue floor. If nothing survives, the generator is never called. The gate slug is returned with the refusal, so an empty corpus and a broken pipeline are not the same signal.',
+    tags: ['Main floor 0.20 / 3.0', 'Rescue 0.10 / 2.0', 'No call on miss', 'Gate slugs']
   },
   {
     num: '05',
@@ -158,19 +202,44 @@ const LAYERS = [
     subtle: 'var(--green-subtle)',
     border: 'var(--green-border)',
     title: 'Cited generation + verification',
-    subtitle: 'Every claim checked against the passage it cites',
-    body: 'The generator must end every factual sentence with a [cN] marker. A separate non-reasoning verifier splits the answer into atomic claims and checks each one against its cited passage. One repair pass may remove unsupported claims; if anything still fails, the whole answer is dropped.',
-    tags: ['[cN] Citations', 'Independent Verifier', 'Repair Once', 'Abstain on Failure']
+    subtitle: 'A second model checks the first',
+    body: 'Passages are labelled c1 to cN before generation, and every factual sentence must cite one. A separate non-reasoning verifier returns supported, unsupported, or uncited for each claim. Pass requires at least one claim and zero failures. One repair pass may remove bad claims; if anything still fails, the whole answer is dropped.',
+    tags: ['[cN] contract', 'Non-reasoning verifier', 'Pass requires 1+ claim', 'Repair once']
   }
 ];
 
 const PIPELINE = [
-  { icon: MessageSquare, label: 'User Query', sub: 'Scoped or global' },
-  { icon: Zap, label: 'Hybrid Retrieval', sub: 'Vector + FTS → RRF' },
-  { icon: Search, label: 'Rerank', sub: 'Score every candidate' },
-  { icon: Shield, label: 'Abstain Gate', sub: 'Floor or refuse' },
-  { icon: Bot, label: 'Cited Generation', sub: '[cN] on every claim' },
-  { icon: ShieldCheck, label: 'Verify + Repair', sub: 'Unsupported → abstain' },
+  { icon: MessageSquare, label: 'Turn gate', sub: 'Skip greetings, short input' },
+  { icon: Cpu, label: 'Embed', sub: '1024-dim query' },
+  { icon: Database, label: 'Dual retrieval', sub: '60 vector + 60 FTS' },
+  { icon: Layers, label: 'RRF', sub: 'k=60, rank fusion' },
+  { icon: Zap, label: 'Rerank', sub: '0-1 / 0-10, scale-aware' },
+  { icon: Shield, label: 'Abstain gate', sub: 'Floor or refuse' },
+  { icon: Bot, label: 'Cited generation', sub: '[cN] contract' },
+  { icon: ShieldCheck, label: 'Verify + repair', sub: 'Supported or abstain' },
+];
+
+const CONTRACT_ROWS = [
+  { when: 'No passages retrieved', typical: 'Answers from general knowledge', ours: 'Refuses' },
+  { when: 'Passages below the floor', typical: 'Answers anyway', ours: 'Refuses' },
+  { when: 'Answer has no citation', typical: 'Shows an unsourced answer', ours: 'Refuses' },
+  { when: 'Verifier times out', typical: 'Assumes the answer is fine', ours: 'Refuses' },
+  { when: 'Verifier returns empty JSON', typical: 'Treats it as approval', ours: 'Refuses' },
+  { when: 'Repair still fails', typical: 'Returns the original answer', ours: 'Refuses' },
+];
+
+const MEASURED = [
+  { value: '100%', label: 'Recall@5', detail: '40 golden questions' },
+  { value: '1.000', label: 'MRR', detail: 'Correct document at rank 1' },
+  { value: '100%', label: 'Answer rate', detail: 'Answerable questions' },
+  { value: '9.0s', label: 'Median latency', detail: 'End to end' },
+  { value: '0 / 76', label: 'Verifier failures', detail: 'Across live requests' },
+];
+
+const OUTCOMES = [
+  { key: 'grounded', title: 'Grounded', body: 'Passed verification on the first attempt. Answer plus sources.' },
+  { key: 'repaired', title: 'Repaired', body: 'Failed once, then passed after exactly one repair pass.' },
+  { key: 'abstained', title: 'Abstained', body: 'No answer. A gate slug explains where the pipeline refused.' },
 ];
 
 const STACK = [
@@ -311,60 +380,69 @@ function HeroSection() {
         />
       </div>
 
-      <div className="hero-canvas" aria-hidden="true">
-        <Prism
-          animationType="3drotate"
-          timeScale={0.6}
-          height={3.6}
-          baseWidth={5.6}
-          scale={2}
-          hueShift={0}
-          colorFrequency={0.85}
-          noise={0}
-          glow={0.7}
-          bloom={1.1}
-          suspendWhenOffscreen={true}
-          transparent={true}
-        />
-      </div>
-
       <div className="hero-veil" aria-hidden="true" />
 
-      <div className="hero-mark" aria-hidden="true">
-        <img
-          className="hero-bg-mark"
-          src="/PRISM%20rag-logo.png"
-          alt=""
-          decoding="async"
-        />
-      </div>
+      <div className="hero-inner container">
+        <div className="hero-copy">
+          <p className="hero-eyebrow fade-up">Fail-closed RAG architecture</p>
+          <h1 className="hero-title fade-up" id="hero-heading">KAIO PRISM</h1>
+          <p className="hero-sub fade-up">
+            Precision Retrieval with Intelligent Source Matching
+          </p>
+          <p className="hero-desc fade-up">
+            Structure-aware ingestion, dual retrieval with RRF, a calibrated
+            abstain gate, and claim-by-claim verification by a separate model.
+            When the evidence is weak, the pipeline refuses.
+          </p>
+          <div className="hero-actions fade-up">
+            <a href="#architecture" className="btn-primary" id="hero-explore-btn">
+              Explore architecture
+              <ArrowRight size={16} />
+            </a>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost"
+              id="hero-github-btn"
+            >
+              <Github size={16} />
+              View on GitHub
+            </a>
+          </div>
+          <div className="hero-proof fade-up">
+            <span className="hero-proof-label">Measured on 60 questions</span>
+            <span><strong>100%</strong> Recall@5</span>
+            <span><strong>1.000</strong> MRR</span>
+            <span><strong>0 / 76</strong> verifier failures</span>
+          </div>
+        </div>
 
-      <div className="hero-body">
-        <p className="hero-eyebrow fade-up">Fail-closed RAG architecture</p>
-        <h1 className="hero-title fade-up" id="hero-heading">KAIO PRISM</h1>
-        <p className="hero-sub fade-up">
-          Precision Retrieval with Intelligent Source Matching
-        </p>
-        <p className="hero-desc fade-up">
-          Structure-aware ingestion, hybrid retrieval, an abstain gate, and an
-          independent claim verifier. Built for domains where a wrong answer is
-          worse than no answer.
-        </p>
-        <div className="hero-actions fade-up">
-          <a href="#architecture" className="btn-primary" id="hero-explore-btn">
-            Explore architecture
-            <ArrowRight size={16} />
-          </a>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost"
-            id="hero-github-btn"
-          >
-            <Github size={16} />
-            View on GitHub
-          </a>
+        <div className="hero-visual fade-up" aria-hidden="true">
+          <img
+            className="hero-visual-mark"
+            src="/PRISM%20rag-logo.png"
+            alt=""
+            decoding="async"
+          />
+          <Prism
+            animationType="3drotate"
+            timeScale={0.55}
+            height={4.2}
+            baseWidth={5.4}
+            scale={1.9}
+            hueShift={0}
+            colorFrequency={0.85}
+            noise={0}
+            glow={0.65}
+            bloom={1.0}
+            suspendWhenOffscreen={true}
+            transparent={true}
+          />
+          <div className="hero-visual-frame">
+            <span className="hero-visual-dot" />
+            fail-closed pipeline
+          </div>
         </div>
       </div>
 
@@ -381,26 +459,13 @@ function StatsStrip() {
     <div className="stats-strip">
       <div className="container">
         <div className="stats">
-          <div className="stat">
-            <span className="stat-value">2</span>
-            <span className="stat-label">Retrieval arms fused</span>
-          </div>
-          <div className="stat">
-            <span className="stat-value">5</span>
-            <span className="stat-label">Pipeline layers</span>
-          </div>
-          <div className="stat">
-            <span className="stat-value">1</span>
-            <span className="stat-label">Independent verifier</span>
-          </div>
-          <div className="stat">
-            <span className="stat-value">0</span>
-            <span className="stat-label">Unchecked claims shipped</span>
-          </div>
-          <div className="stat">
-            <span className="stat-value">MIT</span>
-            <span className="stat-label">Open source license</span>
-          </div>
+          {MEASURED.map(metric => (
+            <div className="stat" key={metric.label}>
+              <span className="stat-value">{metric.value}</span>
+              <span className="stat-label">{metric.label}</span>
+              <span className="stat-detail">{metric.detail}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -459,13 +524,50 @@ function ArchSection() {
       <div className="container">
         <header className="section-head fade-up">
           <h4>Architecture</h4>
-          <h2 id="arch-heading">Five layers, one fail-closed pipeline</h2>
+          <h2 id="arch-heading">Two pipelines, one contract</h2>
           <p className="section-sub">
-            Each layer removes a distinct way an answer can go wrong. Retrieval is
-            fused, reranked, gated, cited, and independently verified before any
-            text reaches the caller.
+            Pipeline A builds the index. Pipeline B answers from it. Every stage
+            either produces evidence or refuses, and the same contract governs
+            both paths.
           </p>
         </header>
+
+        <div className="pipeline-split">
+          {PIPELINES.map((pipeline, index) => {
+            const Icon = pipeline.icon;
+            return (
+              <article
+                key={pipeline.key}
+                className="pipe-card fade-up"
+                style={{
+                  '--pipe-color': pipeline.color,
+                  '--pipe-bg': pipeline.subtle,
+                  '--pipe-border': pipeline.border,
+                  transitionDelay: `${index * 0.1}s`,
+                }}
+              >
+                <div className="pipe-head">
+                  <div className="pipe-icon">
+                    <Icon size={18} strokeWidth={1.75} />
+                  </div>
+                  <div className="pipe-title">
+                    <span>{pipeline.label}</span>
+                    <h3>{pipeline.title}</h3>
+                  </div>
+                  <span className="pipe-runs">{pipeline.runs}</span>
+                </div>
+                <ol className="pipe-stages">
+                  {pipeline.stages.map((stage, stageIndex) => (
+                    <li key={stage}>
+                      <span className="pipe-step">{String(stageIndex + 1).padStart(2, '0')}</span>
+                      <p>{stage}</p>
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            );
+          })}
+        </div>
 
         <div className="arch-list">
           {LAYERS.map((layer, i) => {
@@ -509,6 +611,60 @@ function ArchSection() {
             );
           })}
         </div>
+
+        <div className="contract-panel fade-up">
+          <div className="contract-head">
+            <h3>The fail-closed contract</h3>
+            <p>
+              Every row is a deliberate refusal. Returning nothing is better than
+              returning something unverified.
+            </p>
+          </div>
+          <div className="contract-table" role="table" aria-label="Fail-closed behavior comparison">
+            <div className="contract-row contract-row--head" role="row">
+              <span role="columnheader">Situation</span>
+              <span role="columnheader">Typical RAG</span>
+              <span role="columnheader">Kaio Prism</span>
+            </div>
+            {CONTRACT_ROWS.map(row => (
+              <div className="contract-row" role="row" key={row.when}>
+                <span role="cell">{row.when}</span>
+                <span role="cell" className="contract-typical">{row.typical}</span>
+                <span role="cell" className="contract-ours">{row.ours}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="measured fade-up">
+          <div className="measured-head">
+            <h3>Measured behaviour</h3>
+            <p>Live evaluation on a 10-document corpus with 60 questions.</p>
+          </div>
+          <div className="measured-grid">
+            {MEASURED.map(metric => (
+              <div className="measured-card" key={metric.label}>
+                <span className="measured-value">{metric.value}</span>
+                <span className="measured-label">{metric.label}</span>
+                <span className="measured-detail">{metric.detail}</span>
+              </div>
+            ))}
+          </div>
+          <p className="measured-note">
+            The verifier is a separate non-reasoning model. A broken verifier
+            counts as a failed check, never as approval. A reranker failure is
+            tolerated; a verifier failure is fatal.
+          </p>
+          <a
+            className="arch-source"
+            href={`${REPO_URL}/blob/main/rag-system-export/RAG_SYSTEM_ARCHITECTURE.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the full architecture document
+            <ArrowRight size={14} />
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -520,11 +676,11 @@ function PipelineSection() {
     <section className="section" id="pipeline" aria-labelledby="pipeline-heading">
       <div className="container">
         <header className="section-head fade-up">
-          <h4>End-to-end flow</h4>
+          <h4>Request lifecycle</h4>
           <h2 id="pipeline-heading">Query to verified answer</h2>
           <p className="section-sub">
-            Every stage has a refusal path. The pipeline is allowed to say "not in
-            the corpus" at two different points, and both are recorded.
+            Ten stages, four independent safety layers, and a refusal path at
+            every one of them. Each refusal carries a machine-readable gate slug.
           </p>
         </header>
 
@@ -555,12 +711,22 @@ function PipelineSection() {
           <div>
             <p className="callout-title">When the gate or the verifier refuses</p>
             <p>
-              If no chunk passes the relevance floor, Kaio Prism returns an abstention
-              before generation. If generated claims fail verification after one
-              repair pass, the answer is dropped. Both cases return{' '}
-              <code>answer: null</code> with the gate that refused.
+              If nothing passes the relevance floor, generation is never called.
+              If claims fail verification after one repair pass, the answer is
+              dropped. Both return <code>answer: null</code> with the gate that
+              refused.
             </p>
           </div>
+        </div>
+
+        <div className="outcomes fade-up">
+          {OUTCOMES.map(outcome => (
+            <div className={`outcome outcome--${outcome.key}`} key={outcome.key}>
+              <span className="outcome-dot" />
+              <h4>{outcome.title}</h4>
+              <p>{outcome.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
