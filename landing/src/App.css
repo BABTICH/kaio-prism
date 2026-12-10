@@ -323,34 +323,6 @@
   user-select: none;
 }
 
-.prism-svg {
-  position: relative;
-  z-index: 1;
-  width: min(78%, 430px);
-  height: auto;
-  filter: drop-shadow(0 26px 45px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 28px rgba(155, 140, 255, 0.22));
-  animation: prismFloat 9s ease-in-out infinite;
-}
-.prism-svg__body {
-  transform-origin: 180px 210px;
-  animation: prismSway 12s ease-in-out infinite;
-}
-.prism-svg__shine {
-  animation: prismShine 7s ease-in-out infinite;
-}
-
-@keyframes prismFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
-@keyframes prismSway {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2deg); }
-}
-@keyframes prismShine {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.75; }
-}
 .hero-visual-frame {
   position: absolute;
   left: 50%;
