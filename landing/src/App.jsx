@@ -30,7 +30,7 @@ import kaiokenShot from './assets/kaioken-app.png';
 import './App.css';
 
 const REPO_URL = 'https://github.com/BABTICH/kaio-prism';
-const LIVE_URL = 'https://kaio-prism-babtich.vercel.app/';
+const LIVE_URL = 'https://kaio-prism.vercel.app/';
 
 function Github({ size = 16, ...props }) {
   return (
@@ -771,7 +771,7 @@ function CTASection() {
           </a>
         </div>
         <p className="cta-note fade-up">
-          Live at <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">kaio-prism-babtich.vercel.app</a>
+          Live at <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">kaio-prism.vercel.app</a>
         </p>
       </div>
     </section>

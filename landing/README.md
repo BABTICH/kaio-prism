@@ -2,7 +2,7 @@
 
 The public page for Kaio Prism, a fail-closed retrieval and generation pipeline.
 
-- Live: <https://kaio-prism-babtich.vercel.app/>
+- Live: <https://kaio-prism.vercel.app/>
 - Repository: <https://github.com/BABTICH/kaio-prism>
 - Reference implementation: <https://github.com/BABTICH/kaio-prism/tree/main/rag-system-export>
 

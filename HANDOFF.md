@@ -6,7 +6,7 @@ Working directory: `d:\project\prism rag`
 - `d:\project\prism rag\rag-system-export` (Medosa RAG v2, Rust) is the **final version**.
 - Update the RAG webpage:
   - Repo: https://github.com/BABTICH/kaio-prism.git
-  - Live: https://kaio-prism-babtich.vercel.app/ (link it with the repo on Vercel)
+  - Live: https://kaio-prism.vercel.app/ (link it with the repo on Vercel)
 - Update the link in the landing page for `medosa.app`. `kioken` is the same.
 - Update the cards of these 2 (medosa.app and kioken): take screenshots of the real pages and use them. Also update the repo link.
 - Archive the 2 old implementations (Python and Go).
@@ -33,7 +33,7 @@ Create new Python and Go versions of the final Rust system inside `d:\project\pr
 
 ### R3. Webpage and landing
 - Find the webpage and landing files locally, or clone `https://github.com/BABTICH/kaio-prism.git`.
-- Update the webpage for RAG v2 and link it with https://kaio-prism-babtich.vercel.app/.
+- Update the webpage for RAG v2 and link it with https://kaio-prism.vercel.app/.
 - Keep `medosa.app` and `kioken` links working.
 - Capture screenshots of the real `medosa.app` and `kioken` pages and use them in the 2 cards.
 - Update repository links.

@@ -6,7 +6,7 @@
 
 Kaio Prism is a fail-closed RAG architecture for domains where a wrong answer is worse than no answer. The reference implementation is Medosa RAG v2, a structure-aware, cited, independently verified pipeline built in Rust and backed by PostgreSQL with pgvector.
 
-Live deployment: <https://kaio-prism-babtich.vercel.app/>
+Live deployment: <https://kaio-prism.vercel.app/>
 Webpage source: `landing/`
 
 ---
