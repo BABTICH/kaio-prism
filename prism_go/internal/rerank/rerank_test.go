@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
 )
 
 func testChunk(id string, fused float64) retrieval.Chunk {

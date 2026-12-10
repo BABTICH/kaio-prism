@@ -7,9 +7,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/prompts"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/verify"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/prompts"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/verify"
 )
 
 // Gate slugs for the grounding stage.

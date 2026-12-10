@@ -1,4 +1,4 @@
-// Package models holds the domain and wire types shared by every Prism RAG
+// Package models holds the domain and wire types shared by every Kaio Prism
 // package. It is a leaf package: it imports nothing from the rest of the
 // project, so prompts, retrieval, grounding and the HTTP layer can all depend
 // on it without creating cycles.

@@ -10,8 +10,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/embedding"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/embedding"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 //go:embed schema.sql

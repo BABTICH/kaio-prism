@@ -1,4 +1,4 @@
-"""Prism RAG v2: structure-aware retrieval and verified answers."""
+"""Kaio Prism v2: structure-aware retrieval and verified answers."""
 
 from __future__ import annotations
 

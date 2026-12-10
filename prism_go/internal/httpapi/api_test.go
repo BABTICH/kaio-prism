@@ -10,12 +10,12 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/embedding"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/rerank"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/service"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/store"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/embedding"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/rerank"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/service"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/store"
 )
 
 type testReranker struct{}

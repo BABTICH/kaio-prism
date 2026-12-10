@@ -29,8 +29,8 @@ import medosaShot from './assets/medosa-app.png';
 import kaiokenShot from './assets/kaioken-app.png';
 import './App.css';
 
-const REPO_URL = 'https://github.com/BABTICH/kaio-rag';
-const LIVE_URL = 'https://prism-rag-kaio.vercel.app/';
+const REPO_URL = 'https://github.com/BABTICH/kaio-prism';
+const LIVE_URL = 'https://kaio-prism-babtich.vercel.app/';
 
 function Github({ size = 16, ...props }) {
   return (
@@ -202,7 +202,7 @@ const PRODUCTION_PROJECTS = [
     shotAlt: 'Medosa homepage: Master Medicine. Propel Your Future.',
     lang: 'fr',
     mono: false,
-    description: 'The all-in-one study platform for Moroccan medical students preparing the residency exam. Structured programs, AI tutoring, simulation exams, and PRISM RAG behind grounded course search and cited answers.',
+    description: 'The all-in-one study platform for Moroccan medical students preparing the residency exam. Structured programs, AI tutoring, simulation exams, and Kaio Prism behind grounded course search and cited answers.',
     tagline: 'Master Medicine. Propel Your Future.',
     tags: ['Medical Education', 'Residency Prep', 'Grounded Q&A', 'French Corpus'],
     brandColor: '#7c3aed',
@@ -220,7 +220,7 @@ const PRODUCTION_PROJECTS = [
     shotAlt: 'Kaioken homepage: your agent should not be able to guess.',
     lang: 'go',
     mono: true,
-    description: 'A terminal AI coding agent and knowledge engine. Deterministic AST indexing turns a repository into cited wikis, knowledge cards, and skills. PRISM RAG supplies the retrieval and grounding layer behind its answers.',
+    description: 'A terminal AI coding agent and knowledge engine. Deterministic AST indexing turns a repository into cited wikis, knowledge cards, and skills. Kaio Prism supplies the retrieval and grounding layer behind its answers.',
     tagline: 'Your agent should not be able to guess.',
     tags: ['Terminal Agent', 'AST Indexing', 'Cited Wikis', 'Go Binary'],
     brandColor: '#f97316',
@@ -242,7 +242,7 @@ function Nav() {
         <div className="nav-inner">
           <a href="#hero" className="nav-brand">
             <PrismLogo size={22} className="nav-logo" />
-            <span className="nav-name">PRISM</span>
+            <span className="nav-name">KAIO PRISM</span>
             <span className="nav-tag">RAG</span>
           </a>
 
@@ -322,7 +322,7 @@ function HeroSection() {
 
       <div className="hero-body">
         <p className="hero-eyebrow fade-up">Fail-closed RAG architecture</p>
-        <h1 className="hero-title fade-up" id="hero-heading">PRISM RAG</h1>
+        <h1 className="hero-title fade-up" id="hero-heading">KAIO PRISM</h1>
         <p className="hero-sub fade-up">
           Precision Retrieval with Intelligent Source Matching
         </p>
@@ -409,7 +409,7 @@ function WhySection() {
           <p className="section-sub">
             Most pipelines fail not because the model is weak, but because the
             retrieval layer is imprecise and nothing checks the answer afterwards.
-            PRISM addresses all three failure modes.
+            Kaio Prism addresses all three failure modes.
           </p>
         </header>
 
@@ -546,7 +546,7 @@ function PipelineSection() {
           <div>
             <p className="callout-title">When the gate or the verifier refuses</p>
             <p>
-              If no chunk passes the relevance floor, PRISM returns an abstention
+              If no chunk passes the relevance floor, Kaio Prism returns an abstention
               before generation. If generated claims fail verification after one
               repair pass, the answer is dropped. Both cases return{' '}
               <code>answer: null</code> with the gate that refused.
@@ -565,9 +565,9 @@ function PoweredBySection() {
       <div className="container">
         <header className="section-head fade-up">
           <h4>Production deployments</h4>
-          <h2 id="powered-by-heading">Powered by PRISM RAG</h2>
+          <h2 id="powered-by-heading">Powered by Kaio Prism</h2>
           <p className="section-sub">
-            Real products using PRISM RAG for precise retrieval and grounded
+            Real products using Kaio Prism for precise retrieval and grounded
             generation. Screenshots are captured from the live sites.
           </p>
         </header>
@@ -746,7 +746,7 @@ function CTASection() {
           OpenRouter key, and run the ingestion and search pipelines locally.
         </p>
         <div className="cta-code fade-up">
-          <code>git clone https://github.com/BABTICH/kaio-rag.git</code>
+          <code>git clone https://github.com/BABTICH/kaio-prism.git</code>
         </div>
         <div className="hero-actions fade-up" style={{ justifyContent: 'center' }}>
           <a
@@ -771,7 +771,7 @@ function CTASection() {
           </a>
         </div>
         <p className="cta-note fade-up">
-          Live at <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">prism-rag-kaio.vercel.app</a>
+          Live at <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">kaio-prism-babtich.vercel.app</a>
         </p>
       </div>
     </section>
@@ -785,7 +785,7 @@ function Footer() {
       <div className="container footer-inner">
         <div className="footer-brand">
           <PrismLogo size={18} className="footer-logo" />
-          <span>PRISM RAG</span>
+          <span>KAIO PRISM</span>
         </div>
         <p className="footer-copy">
           Built by{' '}
@@ -794,7 +794,7 @@ function Footer() {
           </a>
           {' '}· MIT License ·{' '}
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-            kaio-rag
+            kaio-prism
           </a>
         </p>
       </div>

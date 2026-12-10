@@ -15,7 +15,7 @@ import (
 
 	"github.com/ledongthuc/pdf"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 // Chunking parameters.

@@ -1,4 +1,4 @@
-"""Command line interface for Prism RAG v2.
+"""Command line interface for Kaio Prism v2.
 
 Examples:
     python -m prism ingest notes.md --title "Cardiology notes"
@@ -19,7 +19,7 @@ from .service import RagService
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="prism", description="Prism RAG v2 CLI")
+    parser = argparse.ArgumentParser(prog="prism", description="Kaio Prism v2 CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     ingest = subparsers.add_parser("ingest", help="Ingest a PDF, Markdown, or text file")

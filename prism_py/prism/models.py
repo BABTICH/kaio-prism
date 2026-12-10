@@ -1,4 +1,4 @@
-"""Value types shared across the Prism RAG v2 pipeline.
+"""Value types shared across the Kaio Prism v2 pipeline.
 
 The pipeline keeps its types deliberately plain: dataclasses and small enums
 that serialize to JSON without a framework. That makes traces, API payloads,

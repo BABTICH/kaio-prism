@@ -1,4 +1,4 @@
-"""Reranking for Prism RAG v2.
+"""Reranking for Kaio Prism v2.
 
 Two paths exist:
 

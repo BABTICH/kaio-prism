@@ -1,4 +1,4 @@
-// Command prism-api starts the Prism RAG HTTP server.
+// Command prism-api starts the Kaio Prism HTTP server.
 package main
 
 import (
@@ -11,9 +11,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/httpapi"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/service"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/httpapi"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/service"
 )
 
 func main() {

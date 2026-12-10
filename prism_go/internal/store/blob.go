@@ -11,8 +11,8 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 // BlobStore stores the original uploaded bytes.

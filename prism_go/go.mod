@@ -1,4 +1,4 @@
-module github.com/BABTICH/kaio-rag/prism_go
+module github.com/BABTICH/kaio-prism/prism_go
 
 go 1.24.1
 

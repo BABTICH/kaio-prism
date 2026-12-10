@@ -13,16 +13,16 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/embedding"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/gate"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/grounding"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/ingest"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/rerank"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/store"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/verify"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/embedding"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/gate"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/grounding"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/ingest"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/rerank"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/store"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/verify"
 )
 
 // Search defaults and ceilings.
@@ -556,7 +556,7 @@ func Describe(cfg config.Config) string {
 	if strings.TrimSpace(cfg.DatabaseURL) != "" {
 		target = "postgres"
 	}
-	return fmt.Sprintf("prism-rag embedder=%s store=%s rerank=%s verifier=%s",
+	return fmt.Sprintf("kaio-prism embedder=%s store=%s rerank=%s verifier=%s",
 		cfg.EmbeddingMode, target, emptyAs(cfg.RerankModel, "chat"), emptyAs(cfg.LLMVerifierModel, cfg.LLMFlashModel))
 }
 

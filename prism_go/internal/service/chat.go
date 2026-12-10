@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/grounding"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/verify"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/grounding"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/verify"
 )
 
 // GenerateMaxTokens bounds one grounded answer.
@@ -49,7 +49,7 @@ func NewChatGenerator(cfg config.Config) grounding.Generator {
 		}
 		request.Header.Set("Content-Type", "application/json")
 		request.Header.Set("Authorization", "Bearer "+cfg.OpenRouterAPIKey)
-		request.Header.Set("X-Title", "Prism RAG Generator")
+		request.Header.Set("X-Title", "Kaio Prism Generator")
 		if cfg.FrontendURL != "" {
 			request.Header.Set("HTTP-Referer", cfg.FrontendURL)
 		}

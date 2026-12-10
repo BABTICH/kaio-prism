@@ -1,19 +1,21 @@
-<img width="2706" height="624" alt="PRISM rag-logo" src="https://github.com/user-attachments/assets/0e9e8e9b-b203-4be1-9459-21fe1dc85c6f" />
+<img width="2706" height="624" alt="Kaio Prism logo" src="https://github.com/user-attachments/assets/0e9e8e9b-b203-4be1-9459-21fe1dc85c6f" />
+
+# Kaio Prism
 
 **Precision Retrieval with Intelligent Source Matching**
 
-PRISM is a fail-closed RAG architecture for domains where a wrong answer is worse than no answer. The reference implementation is Medosa RAG v2, a structure-aware, cited, independently verified pipeline built in Rust and backed by PostgreSQL with pgvector.
+Kaio Prism is a fail-closed RAG architecture for domains where a wrong answer is worse than no answer. The reference implementation is Medosa RAG v2, a structure-aware, cited, independently verified pipeline built in Rust and backed by PostgreSQL with pgvector.
 
-Live deployment: <https://prism-rag-kaio.vercel.app/>
+Live deployment: <https://kaio-prism-babtich.vercel.app/>
 Webpage source: `landing/`
 
 ---
 
-## Why PRISM
+## Why Kaio Prism
 
 Most RAG pipelines fail at two points. Retrieval returns chunks that are semantically close but miss the exact term, or it misses the concept behind different wording. Then generation passes every retrieved chunk to the model without checking whether the answer is actually supported.
 
-PRISM fixes both sides:
+Kaio Prism fixes both sides:
 
 - retrieval runs two independent arms and fuses them
 - a reranker rescores every candidate
@@ -81,7 +83,7 @@ Every run writes one trace row, answered or refused, with the gate that decided 
 | `rag-system-export/` | The final Rust implementation, PostgreSQL migrations, architecture docs, evaluation harness, and test corpora. |
 | `prism_py/` | Python port of the v2 pipeline. FastAPI HTTP API, ingestion, hybrid retrieval, rerank, gate, cited generation, verification, repair, in-memory and PostgreSQL stores. |
 | `prism_go/` | Go port of the v2 pipeline. `net/http` API, the same stages, in-memory and PostgreSQL stores, CLI tools. |
-| `landing/` | The PRISM RAG webpage. Vite + React. |
+| `landing/` | The Kaio Prism webpage. Vite + React. |
 | `archive/` | Retired implementations kept for reference. Not wired into anything. |
 | `vercel.json` | Vercel build configuration for the landing page. |
 

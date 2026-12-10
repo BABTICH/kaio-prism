@@ -17,8 +17,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 // Retry policy.

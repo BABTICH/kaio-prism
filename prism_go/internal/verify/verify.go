@@ -19,9 +19,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/prompts"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/prompts"
 )
 
 // Verification budgets.
@@ -137,7 +137,7 @@ func (c *Client) request(ctx context.Context, request prompts.VerifierPrompt) (m
 	}
 	httpRequest.Header.Set("Content-Type", "application/json")
 	httpRequest.Header.Set("Authorization", "Bearer "+c.apiKey)
-	httpRequest.Header.Set("X-Title", "Prism RAG Verifier")
+	httpRequest.Header.Set("X-Title", "Kaio Prism Verifier")
 	if c.frontend != "" {
 		httpRequest.Header.Set("HTTP-Referer", c.frontend)
 	}

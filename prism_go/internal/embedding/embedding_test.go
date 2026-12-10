@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
 )
 
 func TestFormatQueryTextAndPgVector(t *testing.T) {

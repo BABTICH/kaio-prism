@@ -1,4 +1,4 @@
-"""Structure-aware chunking for Prism RAG v2.
+"""Structure-aware chunking for Kaio Prism v2.
 
 Chunking follows the document's own structure instead of counting words:
 

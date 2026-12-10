@@ -6,8 +6,8 @@ package gate
 import (
 	"fmt"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/rerank"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/rerank"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
 )
 
 // Stable gate slugs written to traces and returned over HTTP.

@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "prism"
+name = "kaio-prism"
 version = "2.0.0"
-description = "Prism RAG v2: structure-aware retrieval, reranking, and grounded, verified answers."
+description = "Kaio Prism v2: structure-aware retrieval, reranking, and grounded, verified answers."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Proprietary" }
-authors = [{ name = "Medosa" }]
+authors = [{ name = "Kaio" }]
 keywords = ["rag", "retrieval", "grounding", "pgvector", "bm25", "rrf"]
 classifiers = [
     "Programming Language :: Python :: 3",

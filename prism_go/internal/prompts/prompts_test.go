@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 func passage(title, section string, relevance float64, text string) models.Passage {

@@ -19,9 +19,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/config"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/config"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
 )
 
 // Budgets and limits.
@@ -605,7 +605,7 @@ func (c *Client) postJSON(ctx context.Context, endpoint string, body any) ([]byt
 	if c.cfg.FrontendURL != "" {
 		request.Header.Set("HTTP-Referer", c.cfg.FrontendURL)
 	}
-	request.Header.Set("X-Title", "Prism RAG Rerank")
+	request.Header.Set("X-Title", "Kaio Prism Rerank")
 
 	response, err := c.http.Do(request)
 	if err != nil {

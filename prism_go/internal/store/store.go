@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
 )
 
 // Store persists everything the pipeline owns.

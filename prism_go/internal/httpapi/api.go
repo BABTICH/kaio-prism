@@ -18,8 +18,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/models"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/service"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/models"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/service"
 )
 
 // MaxBodyBytes bounds every request body.

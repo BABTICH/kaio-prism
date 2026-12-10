@@ -1,4 +1,4 @@
-"""Immutable configuration for Prism RAG v2.
+"""Immutable configuration for Kaio Prism v2.
 
 The original backend used unprefixed names (``OPENROUTER_API_KEY``,
 ``EMBEDDING_MODEL``, ...). Every value also accepts a ``PRISM_`` prefixed
@@ -83,7 +83,7 @@ class Config:
     openrouter_api_key: str = ""
     openrouter_api_url: str = DEFAULT_BASE_URL
     provider_http_referer: str = "http://localhost:5173"
-    provider_title: str = "Medosa RAG"
+    provider_title: str = "Kaio Prism"
 
     # Embeddings
     embedding_mode: str = "openai"
@@ -171,7 +171,7 @@ class Config:
             openrouter_api_key=_lookup(source, "OPENROUTER_API_KEY"),
             openrouter_api_url=_lookup(source, "OPENROUTER_API_URL", DEFAULT_BASE_URL),
             provider_http_referer=_lookup(source, "PROVIDER_HTTP_REFERER", frontend),
-            provider_title=_lookup(source, "PROVIDER_TITLE", "Medosa RAG"),
+            provider_title=_lookup(source, "PROVIDER_TITLE", "Kaio Prism"),
             embedding_mode=_lookup(source, "EMBEDDING_MODE", "openai").lower(),
             embedding_model=_lookup(source, "EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL),
             embedding_dims=_lookup_int(source, "EMBEDDING_DIMS", DEFAULT_EMBEDDING_DIMS),

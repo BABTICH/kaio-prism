@@ -1,10 +1,10 @@
-# PRISM RAG landing page
+# Kaio Prism landing page
 
-The public page for PRISM RAG, a fail-closed retrieval and generation pipeline.
+The public page for Kaio Prism, a fail-closed retrieval and generation pipeline.
 
-- Live: <https://prism-rag-kaio.vercel.app/>
-- Repository: <https://github.com/BABTICH/kaio-rag>
-- Reference implementation: <https://github.com/BABTICH/kaio-rag/tree/main/rag-system-export>
+- Live: <https://kaio-prism-babtich.vercel.app/>
+- Repository: <https://github.com/BABTICH/kaio-prism>
+- Reference implementation: <https://github.com/BABTICH/kaio-prism/tree/main/rag-system-export>
 
 ## What the page covers
 
@@ -37,7 +37,7 @@ The build writes to `dist/`.
 
 ## Deployment
 
-The Vercel project `prism-rag` deploys this page:
+The Vercel project `kaio-prism` deploys this page:
 
 - Root directory: `landing`
 - Framework: Vite
@@ -45,7 +45,7 @@ The Vercel project `prism-rag` deploys this page:
 - Build command: `npm run build`
 - Output directory: `dist`
 
-The project is connected to `BABTICH/kaio-rag`, so a push to `main` deploys production.
+The project is connected to `BABTICH/kaio-prism`, so a push to `main` deploys production.
 
 ## Assets
 

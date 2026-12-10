@@ -1,4 +1,4 @@
-# Prism RAG v2 (Go port)
+# Kaio Prism v2 (Go port)
 
 A complete, runnable Go port of the final Medosa RAG v2 pipeline. It keeps the
 zero-hallucination contract of the Rust implementation: an answer is returned

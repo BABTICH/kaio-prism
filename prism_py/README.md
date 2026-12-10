@@ -1,4 +1,4 @@
-# Prism RAG v2
+# Kaio Prism v2 (Python port)
 
 A complete Python port of the Medosa RAG v2 pipeline: structure-aware chunking,
 hybrid retrieval with Reciprocal Rank Fusion, calibrated reranking, an abstain

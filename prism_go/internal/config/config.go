@@ -1,4 +1,4 @@
-// Package config loads the Prism RAG configuration from the environment.
+// Package config loads the Kaio Prism configuration from the environment.
 //
 // Every variable keeps the name used by the original Medosa backend so an
 // existing .env file keeps working. A PRISM_ prefixed alias wins when both are

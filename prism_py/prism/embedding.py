@@ -1,4 +1,4 @@
-"""Embedding clients for Prism RAG v2.
+"""Embedding clients for Kaio Prism v2.
 
 The production path is an OpenAI-compatible ``POST {base}/embeddings`` call
 with bearer auth, a pinned model and dimension check, and exponential backoff

@@ -3,8 +3,8 @@ package gate
 import (
 	"testing"
 
-	"github.com/BABTICH/kaio-rag/prism_go/internal/rerank"
-	"github.com/BABTICH/kaio-rag/prism_go/internal/retrieval"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/rerank"
+	"github.com/BABTICH/kaio-prism/prism_go/internal/retrieval"
 )
 
 func candidate(id string, relevance float32, fused float64) rerank.Candidate {

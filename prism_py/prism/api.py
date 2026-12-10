@@ -1,4 +1,4 @@
-"""FastAPI surface for Prism RAG v2."""
+"""FastAPI surface for Kaio Prism v2."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def create_app(service: RagService | None = None) -> FastAPI:
     """Build the ASGI application. A service can be injected for tests."""
     runtime = service if service is not None else RagService.from_config(Config.from_env())
     app = FastAPI(
-        title="Prism RAG v2",
+        title="Kaio Prism v2",
         version="2.0.0",
         description="Structure-aware retrieval with grounded, verified answers.",
     )

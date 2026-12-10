@@ -234,7 +234,7 @@ async def request_verdicts(
     """One verification round-trip. Raises only for transport or shape errors."""
     headers = {
         "Authorization": f"Bearer {config.openrouter_api_key}",
-        "X-Title": "Medosa RAG v2 Verifier",
+        "X-Title": "Kaio Prism Verifier",
     }
     if config.frontend_url.strip():
         headers["HTTP-Referer"] = config.frontend_url

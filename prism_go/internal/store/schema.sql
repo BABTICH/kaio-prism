@@ -1,4 +1,4 @@
--- Prism RAG v2 schema for Postgres 16+ with pgvector.
+-- Kaio Prism v2 schema for Postgres 16+ with pgvector.
 --
 -- This is the standalone Go port of migration 20261106000001_rag_v2.sql. The
 -- module/semester foreign keys are intentionally plain UUID columns so the
