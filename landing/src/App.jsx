@@ -304,7 +304,7 @@ function HeroSection() {
       <div className="hero-bg" aria-hidden="true">
         <img
           className="hero-bg-photo"
-          src="/Gemini_Generated_Image_81zn8j81zn8j81zn.jpeg"
+          src="/kaio-prism-hero.jpg"
           alt=""
           decoding="async"
           fetchPriority="high"
