@@ -242,6 +242,342 @@ const OUTCOMES = [
   { key: 'abstained', title: 'Abstained', body: 'No answer. A gate slug explains where the pipeline refused.' },
 ];
 
+const DEEP_DIVE = [
+  {
+    id: 'data',
+    label: 'Data model',
+    title: 'Four rows carry the whole system',
+    summary: 'A document, its parent sections, its child windows, and one trace per request. Every other feature is a view over these four.',
+    blocks: [
+      {
+        title: 'Document',
+        body: 'The uploaded file and its ingestion state.',
+        bullets: [
+          'id, title, filename, object key, module and semester',
+          'status: processing, ready, or failed',
+          'content_hash for duplicate detection',
+          'page count and chunk count for the studio',
+        ],
+      },
+      {
+        title: 'Parent chunk',
+        body: 'A coherent section. This is what the model reads and what a citation points at.',
+        bullets: [
+          'target range of 400 to 700 words after merging',
+          'section_path such as Cardiologie > Ventricule gauche',
+          'verbatim text, never a generated summary',
+          'one parent can hold many child windows',
+        ],
+      },
+      {
+        title: 'Child chunk',
+        body: 'A small window inside one parent. This is the unit that is embedded and searched.',
+        bullets: [
+          'about 150 words with 25 words of overlap',
+          '1024-dimension embedding and a generated search_vector',
+          'parent_chunk_id keeps the link to the full section',
+          'windows never cross a section boundary',
+        ],
+      },
+      {
+        title: 'Answer trace',
+        body: 'One row per request, whether it answered or refused.',
+        bullets: [
+          'outcome: answered, refused, or error',
+          'gate slug, top score, and cited chunk ids',
+          'latency and timestamp for triage',
+          'the only way to answer "why did it refuse?" later',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ingestion',
+    label: 'Ingestion',
+    title: 'Pipeline A: from file to searchable index',
+    summary: 'Ingestion runs once per document. It is atomic, duplicate-aware, and structure-aware.',
+    blocks: [
+      {
+        title: 'Accept and extract',
+        body: 'Format is detected from the filename before any embedding budget is spent.',
+        bullets: [
+          'Markdown, PDF, and plain text only',
+          'uploads above 50 MB are rejected',
+          'Markdown headings are preserved because they are structure',
+          'PDF and text are normalised to plain text',
+        ],
+      },
+      {
+        title: 'Duplicate detection',
+        body: 'The extracted text is hashed with SHA-256. A second upload of the same content is close to free.',
+        bullets: [
+          'same hash copies the existing chunks',
+          'no second embedding call for identical text',
+          'embedding is the slowest and most expensive ingestion step',
+        ],
+      },
+      {
+        title: 'Outline and merge',
+        body: 'Headings become a level-aware tree, then sections are merged into usable parents.',
+        bullets: [
+          'a level-2 heading after another level-2 heading is a sibling, not a child',
+          'sections under 400 words merge with neighbours',
+          'merged chunks take the common ancestor as their section path',
+          'hard parent ceiling is 700 words',
+        ],
+      },
+      {
+        title: 'Window and embed',
+        body: 'Parents are split into overlapping children, then every child is vectorised.',
+        bullets: [
+          '150-word child windows with 25 words of overlap',
+          '200-word child ceiling and no cross-section windows',
+          '1024-dimension vectors, checked on every response',
+          '40 children per batch, 3 retries, 400 ms backoff, 30 s timeout',
+        ],
+      },
+      {
+        title: 'Atomic write',
+        body: 'Parents and children land in one transaction. The document becomes searchable only after that transaction commits.',
+        bullets: [
+          'no half-indexed document can return partial evidence',
+          're-ingestion replaces all previous chunks',
+          'appending would leave two competing versions of the same passage',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'retrieval',
+    label: 'Retrieval & RRF',
+    title: 'Two arms, fused by rank',
+    summary: 'One arm finds meaning. The other finds exact tokens. RRF merges them without comparing raw scores.',
+    blocks: [
+      {
+        title: 'Vector arm',
+        body: 'Cosine distance over pgvector HNSW. It matches concepts and paraphrase.',
+        bullets: [
+          '60 nearest chunks are taken',
+          'strong on "heart attack" versus "myocardial infarction"',
+          'weak on exact codes, identifiers, and rare strings',
+        ],
+      },
+      {
+        title: 'Lexical arm',
+        body: 'PostgreSQL full text with a French, accent-insensitive configuration.',
+        bullets: [
+          '60 strongest chunks are taken',
+          'strong on CN-8842-KL, drug names, and exact terms',
+          'weak on paraphrase by design',
+          'french_unaccent makes ventricule and Ventricule equivalent',
+        ],
+      },
+      {
+        title: 'Scope and degraded mode',
+        body: 'Both arms search the same filtered set of ready chunks.',
+        bullets: [
+          'status must be ready',
+          'filters apply before ranking, not after',
+          'post-filtering the top 60 can leave almost nothing in a narrow scope',
+          'if the lexical arm fails, retrieval runs vector-only and says so',
+        ],
+      },
+      {
+        title: 'RRF formula',
+        body: 'Fuse by rank, never by raw score. A chunk missing from one arm contributes zero from that arm.',
+        code: 'score = 1 / (60 + rank_vector) + 1 / (60 + rank_lexical)',
+        bullets: [
+          'rank 1 in both arms: 0.03279',
+          'rank 1 in one arm: 0.01639',
+          'rank 30 in both arms: 0.02222',
+        ],
+      },
+      {
+        title: 'Why 60',
+        body: 'The constant flattens the influence of very high ranks, so agreement between arms beats dominance by one.',
+        bullets: [
+          'moving from rank 1 to rank 2 changes the contribution only slightly',
+          'the number 60 appears twice with different meanings',
+          'fusion constant 60 is unrelated to 60 candidates per arm',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rerank',
+    label: 'Rerank & gate',
+    title: 'Ordering, then evidence or refusal',
+    summary: 'Fusion gives a candidate set. A cross-encoder gives the order. The gate decides whether the order is strong enough to answer.',
+    blocks: [
+      {
+        title: 'Cross-encoder',
+        body: 'It reads the question and the passage together and returns one relevance number.',
+        bullets: [
+          'sees actual entailment, not just embedding proximity',
+          'up to 40 candidates are rescored',
+          'each passage is truncated to 1,200 characters',
+          'if the reranker fails, fusion order is kept instead of dropping evidence',
+        ],
+      },
+      {
+        title: 'Two score scales',
+        body: 'The dedicated and chat paths score on incompatible ranges. The scale label travels with every score.',
+        table: {
+          head: ['Path', 'Main floor', 'Rescue floor'],
+          rows: [
+            ['0-1 cross-encoder', '0.20', '0.10'],
+            ['0-10 chat judge', '3.0', '2.0'],
+          ],
+        },
+      },
+      {
+        title: 'Measured calibration',
+        body: 'Real scores with cohere/rerank-5-fast justify the 0.20 floor.',
+        bullets: [
+          'correct passage: 0.79',
+          'near-duplicate decoy: 0.34',
+          'unrelated noise: 0.0019',
+          '0.20 sits safely between the decoy and the noise',
+        ],
+      },
+      {
+        title: 'Gate decision order',
+        body: 'The gate turns scores into an evidence-or-refusal decision.',
+        bullets: [
+          'no candidates at all: abstain',
+          'any candidate above the main floor: keep all that pass',
+          'nothing passed, but the best clears the rescue floor: keep exactly one',
+          'ten weak passages do not add up to one strong passage',
+        ],
+      },
+      {
+        title: 'Gate keys',
+        body: 'Every refusal carries a machine-readable gate slug.',
+        table: {
+          head: ['Gate', 'Meaning'],
+          rows: [
+            ['rerank', 'passed normally'],
+            ['rerank_fallback', 'passed via degraded ordering'],
+            ['below_threshold', 'refused, nothing relevant'],
+            ['no_candidates', 'refused, nothing retrieved'],
+            ['embedding_error', 'refused, could not embed'],
+            ['vault_filtered', 'nothing accessible to this user'],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'verify',
+    label: 'Generation & verify',
+    title: 'Cite every sentence, then check every claim',
+    summary: 'The generator writes under a citation contract. A separate, non-reasoning model checks the result claim by claim.',
+    blocks: [
+      {
+        title: 'Citation contract',
+        body: 'The generator receives numbered passages and must use them as its only source of facts.',
+        bullets: [
+          'cite with [cN] markers inline',
+          'every factual sentence needs at least one marker',
+          'never state what the passages do not support',
+          'say plainly when the material does not answer',
+          'output is capped at 1,500 tokens',
+        ],
+      },
+      {
+        title: 'Stable labels',
+        body: 'c1 to cN are assigned before generation and preserved through verification.',
+        bullets: [
+          'a citation in the text maps to exactly one source',
+          'the client never re-derives source order',
+          'renumbering cannot silently move a citation to another passage',
+        ],
+      },
+      {
+        title: 'Independent verifier',
+        body: 'A second, different model checks the first. Independence is a safety property.',
+        bullets: [
+          'splits the answer into atomic factual claims',
+          'returns supported, unsupported, or uncited',
+          'temperature 0.0, 30 s timeout, 8,000 token cap',
+          'one retry only on malformed output, never on a timeout',
+          'about 2.3 s and about 70 completion tokens in measurement',
+        ],
+      },
+      {
+        title: 'Pass rule',
+        body: 'An answer passes only when every claim is supported.',
+        code: 'pass = claims exist AND unsupported = 0 AND uncited = 0',
+        bullets: [
+          'zero claims fails',
+          'malformed JSON fails',
+          'empty verification is never approval',
+          'a broken checker counts as a failed check',
+        ],
+      },
+      {
+        title: 'Why non-reasoning',
+        body: 'A reasoning verifier was measured at 3,000 to 6,000 hidden tokens, 9 to 35 s, and frequent truncation for a task that needs about 70 tokens.',
+      },
+    ],
+  },
+  {
+    id: 'failures',
+    label: 'Failures & config',
+    title: 'Every failure has a designed response',
+    summary: 'The operational heart of the system: what breaks, how it is detected, and what the user sees.',
+    blocks: [
+      {
+        title: 'Failure modes',
+        body: 'The default response is refusal. Reranking is the one tolerated degradation.',
+        table: {
+          head: ['Failure', 'Response'],
+          rows: [
+            ['Embedding service down', 'refuse'],
+            ['No passages retrieved', 'refuse'],
+            ['Passages below the floor', 'refuse'],
+            ['Answer has no citation', 'repair, then refuse'],
+            ['Claim overreaches passage', 'repair, then refuse'],
+            ['Verifier times out', 'refuse'],
+            ['Verifier returns junk', 'one retry, then refuse'],
+            ['Verifier returns empty', 'refuse'],
+            ['Reranker down', 'degraded ordering'],
+            ['Database down', 'refuse'],
+          ],
+        },
+      },
+      {
+        title: 'The deliberate asymmetry',
+        body: 'A reranker failure is tolerated because verification still protects correctness. A verifier failure is fatal because there is no layer below it. Removing a safety net is not the same as degrading quality.',
+      },
+      {
+        title: 'Configuration',
+        body: 'The constants that define the pipeline.',
+        table: {
+          head: ['Setting', 'Value'],
+          rows: [
+            ['RRF constant', '60'],
+            ['Candidates per arm', '60'],
+            ['Final candidates', '30'],
+            ['Rerank candidates', '40'],
+            ['Rerank truncation', '1,200 chars'],
+            ['Main floor 0-1 / 0-10', '0.20 / 3.0'],
+            ['Rescue floor 0-1 / 0-10', '0.10 / 2.0'],
+            ['Parent range', '400 to 700 words'],
+            ['Child window', '150 words, 25 overlap'],
+            ['Embedding batch', '40'],
+            ['Embedding retries', '3'],
+          ],
+        },
+      },
+      {
+        title: 'Abstention caveat',
+        body: 'In the live evaluation, 16 non-empty adversarial answers looked like fabrications. Reading them showed 14 correct refusals in prose, 1 trap question that the corpus did answer, and 1 genuinely wrong answer. The lesson: classify prose refusals in the pipeline, not in the client.',
+      },
+    ],
+  },
+];
+
 const STACK = [
   { icon: Database, name: 'PostgreSQL + pgvector', role: 'Hybrid Search' },
   { icon: Globe, name: 'OpenRouter', role: 'Model Gateway' },
@@ -318,6 +654,7 @@ function Nav() {
           <div className="nav-links">
             <a href="#why" className="nav-link">Why</a>
             <a href="#architecture" className="nav-link">Architecture</a>
+            <a href="#deep-dive" className="nav-link">Deep dive</a>
             <a href="#pipeline" className="nav-link">Pipeline</a>
             <a href="#powered-by" className="nav-link">Projects</a>
             <a href="#stack" className="nav-link">Stack</a>
@@ -348,6 +685,7 @@ function Nav() {
       <div className={`mobile-menu-drawer${isOpen ? ' open' : ''}`} aria-hidden={!isOpen}>
         <a href="#why" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Why</a>
         <a href="#architecture" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Architecture</a>
+        <a href="#deep-dive" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Deep dive</a>
         <a href="#pipeline" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Pipeline</a>
         <a href="#powered-by" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Projects</a>
         <a href="#stack" className="mobile-menu-link" onClick={() => setIsOpen(false)}>Stack</a>
@@ -664,6 +1002,93 @@ function ArchSection() {
             Read the full architecture document
             <ArrowRight size={14} />
           </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Deep dive ──────────────────────────────────────────── */
+function DeepDiveSection() {
+  const [active, setActive] = useState(0);
+  const topic = DEEP_DIVE[active];
+
+  return (
+    <section className="section section-sep" id="deep-dive" aria-labelledby="deep-dive-heading">
+      <div className="container">
+        <header className="section-head fade-up">
+          <h4>Deep dive</h4>
+          <h2 id="deep-dive-heading">Inside the pipeline</h2>
+          <p className="section-sub">
+            The data model, the constants, the calibration, and the refusal paths
+            from the reference architecture document.
+          </p>
+        </header>
+
+        <div className="deepdive fade-up">
+          <div className="deepdive-tabs" role="tablist" aria-label="Architecture topics">
+            {DEEP_DIVE.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`dd-tab-${item.id}`}
+                aria-selected={active === index}
+                aria-controls={`dd-panel-${item.id}`}
+                className={`dd-tab${active === index ? ' active' : ''}`}
+                onClick={() => setActive(index)}
+              >
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="deepdive-panel"
+            role="tabpanel"
+            id={`dd-panel-${topic.id}`}
+            aria-labelledby={`dd-tab-${topic.id}`}
+          >
+            <div className="dd-head">
+              <h3>{topic.title}</h3>
+              <p>{topic.summary}</p>
+            </div>
+
+            <div className="dd-grid">
+              {topic.blocks.map(block => (
+                <div className="dd-block" key={block.title}>
+                  <h4>{block.title}</h4>
+                  {block.body && <p>{block.body}</p>}
+                  {block.bullets && (
+                    <ul>
+                      {block.bullets.map(item => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {block.code && (
+                    <pre><code>{block.code}</code></pre>
+                  )}
+                  {block.table && (
+                    <div
+                      className="dd-table"
+                      style={{ '--dd-cols': block.table.head.length }}
+                    >
+                      <div className="dd-table-row dd-table-head">
+                        {block.table.head.map(cell => <span key={cell}>{cell}</span>)}
+                      </div>
+                      {block.table.rows.map(row => (
+                        <div className="dd-table-row" key={row.join('|')}>
+                          {row.map(cell => <span key={cell}>{cell}</span>)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -988,6 +1413,7 @@ export default function App() {
         <StatsStrip />
         <WhySection />
         <ArchSection />
+        <DeepDiveSection />
         <PipelineSection />
         <PoweredBySection />
         <StackSection />
