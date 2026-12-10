@@ -49,6 +49,8 @@ The project is connected to `BABTICH/kaio-prism`, so a push to `main` deploys pr
 
 ## Assets
 
+- `public/Gemini_Generated_Image_81zn8j81zn8j81zn.jpeg` is the hero background photo.
+- `public/PRISM rag-logo.png` is the large wordmark used as a faint hero watermark.
 - `src/assets/medosa-app.png` captured from <https://medosa.app>
 - `src/assets/kaioken-app.png` captured from <https://kaioken.vercel.app/>
 

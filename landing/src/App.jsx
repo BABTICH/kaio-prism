@@ -301,6 +301,16 @@ function Nav() {
 function HeroSection() {
   return (
     <section className="hero" id="hero" aria-labelledby="hero-heading">
+      <div className="hero-bg" aria-hidden="true">
+        <img
+          className="hero-bg-photo"
+          src="/Gemini_Generated_Image_81zn8j81zn8j81zn.jpeg"
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+        />
+      </div>
+
       <div className="hero-canvas" aria-hidden="true">
         <Prism
           animationType="3drotate"
@@ -311,14 +321,23 @@ function HeroSection() {
           hueShift={0}
           colorFrequency={0.85}
           noise={0}
-          glow={1}
-          bloom={1.6}
+          glow={0.7}
+          bloom={1.1}
           suspendWhenOffscreen={true}
           transparent={true}
         />
       </div>
 
       <div className="hero-veil" aria-hidden="true" />
+
+      <div className="hero-mark" aria-hidden="true">
+        <img
+          className="hero-bg-mark"
+          src="/PRISM%20rag-logo.png"
+          alt=""
+          decoding="async"
+        />
+      </div>
 
       <div className="hero-body">
         <p className="hero-eyebrow fade-up">Fail-closed RAG architecture</p>
@@ -345,16 +364,6 @@ function HeroSection() {
           >
             <Github size={16} />
             View on GitHub
-          </a>
-          <a
-            href={LIVE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost"
-            id="hero-live-btn"
-          >
-            <ExternalLink size={16} />
-            Live deployment
           </a>
         </div>
       </div>
@@ -789,8 +798,8 @@ function Footer() {
         </div>
         <p className="footer-copy">
           Built by{' '}
-          <a href="https://github.com/babtix" target="_blank" rel="noopener noreferrer">
-            @babtix
+          <a href="https://github.com/BABTICH" target="_blank" rel="noopener noreferrer">
+            @BABTICH
           </a>
           {' '}· MIT License ·{' '}
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
