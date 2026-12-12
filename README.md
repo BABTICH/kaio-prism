@@ -72,6 +72,8 @@ Query
                        +-- still failing --> abstain
 ```
 
+![image placeholder](image.png)
+
 Every run writes one trace row, answered or refused, with the gate that decided and the latency.
 
 ---
